@@ -1,5 +1,5 @@
 // literally nothing: app shell cache. network first (so updates arrive), cache when offline.
-const CACHE = "ln-cd170d75f3";
+const CACHE = "ln-220d078578";
 const SHELL = ["./", "app.js", "styles.css", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/instrument-serif-latin-400-italic.woff2", "fonts/inter-latin-200-normal.woff2", "fonts/inter-latin-300-normal.woff2", "fonts/inter-latin-400-normal.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

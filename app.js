@@ -45,13 +45,18 @@ const v3 = a => `vec3(${a.map(f).join(",")})`;
 const VS = `#version 300 es
 out vec2 vUV; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
 const FS0 = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uSrc,uPrev; uniform float uA; in vec2 vUV; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc,uPrev; uniform float uNmax,uSig,uReset; uniform vec2 uShift; in vec2 vUV; out vec4 o;
 vec3 dec(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045,c)); }
-const vec3 LY=vec3(.2126,.7152,.0722);
-void main(){ vec3 c=dec(texture(uSrc,vUV).rgb); if(uA>=1.){ o=vec4(c,1.); return; }
-  vec3 p=textureLod(uPrev,vUV,0.).rgb; float yc=dot(dec(textureLod(uSrc,vUV,2.).rgb),LY), yp=dot(textureLod(uPrev,vUV,2.).rgb,LY);
-  float d=abs(yc-yp)/(max(yc,yp)+.01);            // real change in the scene (not grain) -> follow it at once
-  o=vec4(mix(p,c,mix(uA,1.,smoothstep(.12,.35,d))),1.); }`;
+vec3 enc(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,0.),vec3(1./2.4))-.055, step(.0031308,c)); }
+float mx3(vec3 v){ return max(abs(v.r),max(abs(v.g),abs(v.b))); }
+void main(){ // reconstruction: scene estimate from many frames (rgb = running mean, a = frames gathered)
+  vec3 cs=texture(uSrc,vUV).rgb, c=dec(cs); vec2 pu=vUV+uShift;                    // falcon: where this point was last frame
+  if(uReset>.5||uNmax<=1.||any(lessThan(pu,vec2(0.)))||any(greaterThan(pu,vec2(1.)))){ o=vec4(c,1.); return; }
+  vec4 P=textureLod(uPrev,pu,0.); float n=max(P.a,1.), s1=uSig*sqrt(1.+1./n);
+  float r=mx3(cs-enc(P.rgb)), rp=mx3(textureLod(uSrc,vUV,2.).rgb-enc(textureLod(uPrev,pu,2.).rgb));  // verification: residual vs the estimate
+  float ev=max(smoothstep(3.5,5.,r/s1), smoothstep(3.,5.,rp/(s1*.25+.003)));     // dragonfly: change beyond the noise = real event
+  float nn=mix(min(n+1.,uNmax),1.,ev);
+  o=vec4(P.rgb+(c-P.rgb)/nn, nn); }`;                                              // owl: running mean, noise falls as 1/sqrt(n)
 const FS1 = `#version 300 es
 precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
@@ -128,9 +133,10 @@ void main(){
   float sig= ue>=uPPD*.5 ? 0. : ${f(K.KSIG)}/ue*uPPD;
   o=vec4(outc, uAcuity*max(0.,log2(max(sig*3.4641,1e-3)))); }`;
 const FS3 = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uDispT,uSrc; uniform vec2 uRes; uniform float uSplit; in vec2 vUV; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uDispT,uSrc,uAcc; uniform vec2 uRes; uniform float uSplit; in vec2 vUV; out vec4 o;
 vec3 enc(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(.0031308,c)); }
 void main(){
+  if(uSplit<0.){ o=vec4(enc(clamp(textureLod(uAcc,vUV,0.).rgb,0.,1.)),1.); return; }   // test view: the reconstructed scene, before the eye model
   if(vUV.x<uSplit){ o=vec4(texture(uSrc,vUV).rgb,1.); }
   else { float lod=textureLod(uDispT,vUV,0.).a; vec3 x;
     if(lod<.01) x=textureLod(uDispT,vUV,0.).rgb;
@@ -146,7 +152,9 @@ const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias:
 const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, smooth: true, split: 0,
                 localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0.5, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
-const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
+const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
+  obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
+let frameNew = false;
 let facing = "environment", wantCam = false, lock = null;
 
 function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
@@ -198,14 +206,16 @@ function render() {
   // brighter than recorded: up to 16x in the dark, 1x in a lit room. it gives the eye-glow light to scatter.
   if (auto.on) state.boost = 1 + 15 * Math.max(0, Math.min(1, (1.5 - state.scene) / 2.5));
   const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
-  bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
   gl.viewport(0, 0, W, H);
-  // 0: in dim light, average the last few frames. the grain is the sensor's, not the scene's; the eye also
-  //    gathers light over a longer time in the dark. [assumption] about 4 frames below dusk, none in a lit room.
-  const a0 = (src !== video || T.fresh || !s.smooth) ? 1 : Math.max(0.25, Math.min(1, 0.25 + 0.5 * s.scene));
-  bind(4, T["acc" + T.ai]); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fz[T.ai ^ 1]); gl.useProgram(P.z.p);
-  gl.uniform1i(P.z.u.uSrc, 0); gl.uniform1i(P.z.u.uPrev, 4); gl.uniform1f(P.z.u.uA, a0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  T.ai ^= 1; T.fresh = false; bind(4, T["acc" + T.ai]); gl.generateMipmap(gl.TEXTURE_2D);
+  if ((T.fresh || frameNew) && !s.freeze) {
+    bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+    // 0: reconstruct the scene from many frames before the eye looks at it (aureon: owl, falcon, dragonfly, verification)
+    const live = src === video && s.smooth && !T.fresh, o = auto.obs;
+    bind(4, T["acc" + T.ai]); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fz[T.ai ^ 1]); gl.useProgram(P.z.p);
+    gl.uniform1i(P.z.u.uSrc, 0); gl.uniform1i(P.z.u.uPrev, 4); gl.uniform1f(P.z.u.uNmax, live ? o.nmax : 1); gl.uniform1f(P.z.u.uSig, Math.max(o.sigma, 0.6) / 255);
+    gl.uniform1f(P.z.u.uReset, live && !o.reset ? 0 : 1); gl.uniform2f(P.z.u.uShift, -o.sx / W, o.sy / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    T.ai ^= 1; T.fresh = false; frameNew = false; bind(4, T["acc" + T.ai]); gl.generateMipmap(gl.TEXTURE_2D);
+  }
   // 1: camera pixels -> scene light (relative), cone + rod logs
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.useProgram(P.a.p);
   gl.uniform1i(P.a.u.uSrc, 4); gl.uniform1f(P.a.u.uBoost, s.boost); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -224,49 +234,94 @@ function render() {
   bind(3, T.disp); gl.generateMipmap(gl.TEXTURE_2D);
   // 3: to the screen
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(P.c.p);
-  gl.uniform1i(P.c.u.uDispT, 3); gl.uniform1i(P.c.u.uSrc, 0); gl.uniform2f(P.c.u.uRes, W, H); gl.uniform1f(P.c.u.uSplit, s.split);
+  gl.uniform1i(P.c.u.uDispT, 3); gl.uniform1i(P.c.u.uSrc, 0); gl.uniform1i(P.c.u.uAcc, 4); gl.uniform2f(P.c.u.uRes, W, H); gl.uniform1f(P.c.u.uSplit, s.split);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
 function loop(now) {
   if (video && video.readyState >= 2) {
     const [w, h] = fit(video.videoWidth, video.videoHeight, 1280);
-    if (w > 2) { resize(w, h); src = video; if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); } dirty = true; }
+    if (w > 2) {
+      resize(w, h); src = video;
+      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); } }
+      dirty = true;
+    }
   }
   if (dirty) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
   requestAnimationFrame(loop);
 }
 
-/* ---------- automatic settings: the app reads the light itself ---------- */
-const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = 64; m2.canvas.height = 100;
+/* ---------- aureon cycle (theory §14), run on every new frame, before the eye model ----------
+   01 observe      new camera frame                                   loop()
+   02 measure      noise sigma, motion (u,v), light                   observe(): owl_engine, falcon_engine
+   03 allocate     attention per region, softmax                      observe(): chameleon_engine
+   04 reconstruct  running mean of aligned frames                     shader FS0: owl_engine + falcon_engine
+   05 verify       residual vs noise; change beyond it = real event   shader FS0: verification_engine, dragonfly_engine
+   06 adapt        frames to gather from measured noise; kalman light observe()/meter(): adaptive_observation_engine
+   not active (no sensor for them on one rgb camera): mantis_engine, thermal_engine, spatial_engine, eagle optics. */
+const GW = 96, GH = 54;
+const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = GW; m2.canvas.height = GH + 64;
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-function frameStats(el, ew, eh) { // mean brightness of the whole frame + pixel flicker of a centre patch
-  m2.drawImage(el, 0, 0, ew, eh, 0, 0, 64, 36);
-  const a = m2.getImageData(0, 0, 64, 36).data; let y = 0;
-  for (let i = 0; i < a.length; i += 4) y += 0.2126 * lin(a[i]) + 0.7152 * lin(a[i + 1]) + 0.0722 * lin(a[i + 2]);
-  m2.drawImage(el, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, 36, 64, 64);
-  const b = m2.getImageData(0, 36, 64, 64).data, g = new Float32Array(4096);
-  for (let i = 0; i < 4096; i++) g[i] = b[i * 4 + 1];
-  return { y: y / 2304, patch: g };
+function observe() {
+  const t0 = performance.now();
+  const ew = video.videoWidth, eh = video.videoHeight, o = auto.obs;
+  m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH); m2.drawImage(video, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, GH, 64, 64);
+  const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, 64, 64).data;
+  const g = new Float32Array(GW * GH), patch = new Float32Array(4096); let ysum = 0;
+  for (let i = 0; i < g.length; i++) { g[i] = 0.2126 * a[i * 4] + 0.7152 * a[i * 4 + 1] + 0.0722 * a[i * 4 + 2]; ysum += lin(g[i]); }
+  for (let i = 0; i < 4096; i++) patch[i] = b[i * 4 + 1];
+  auto.y = ysum / g.length; o.reset = true;
+  if (auto.g) {
+    const p = auto.g; let sxx = 0, sxy = 0, syy = 0, sxt = 0, syt = 0;
+    for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) { // falcon: Ix u + Iy v + It = 0, least squares over the frame
+      const i = y * GW + x, ix = (p[i + 1] - p[i - 1] + g[i + 1] - g[i - 1]) / 4, iy = (p[i + GW] - p[i - GW] + g[i + GW] - g[i - GW]) / 4, it = g[i] - p[i];
+      sxx += ix * ix; sxy += ix * iy; syy += iy * iy; sxt += ix * it; syt += iy * it;
+    }
+    const det = sxx * syy - sxy * sxy; let u = 0, v = 0;
+    if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
+    o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 1.5;                    // too fast to align: start over
+    const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
+    const d = new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
+    d.sort(); const sig = 1.4826 * d[2048] / Math.SQRT2;                  // owl: per-frame noise from the median frame-to-frame change
+    o.sigma += (Math.max(sig, 0.3) - o.sigma) * 0.2;
+    o.nmax = Math.max(1, Math.min(32, Math.ceil(o.sigma * o.sigma)));     // adaptive observation: gather frames until grain is under 1/255
+    // chameleon: attention per region from movement, detail (entropy) and centre; softmax
+    const RX = 6, RY = 4, S = [], Yr = []; let mMax = 1e-6, hMax = 1e-6;
+    for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++) {
+      let m = 0, yl = 0, n = 0; const hist = new Float32Array(16);
+      for (let y = ry * 13; y < ry * 13 + 13; y++) for (let x = rx * 16; x < rx * 16 + 16; x++) { const i = y * GW + x; m += Math.abs(g[i] - p[i]); yl += lin(g[i]); hist[Math.min(15, g[i] >> 4)]++; n++; }
+      let H0 = 0; for (const c of hist) if (c) H0 -= c / n * Math.log2(c / n);
+      const t = 1 - Math.hypot((rx + 0.5) / RX - 0.5, (ry + 0.5) / RY - 0.5) / 0.707;
+      S.push([m / n, H0, t]); Yr.push(yl / n); mMax = Math.max(mMax, m / n); hMax = Math.max(hMax, H0);
+    }
+    let z = 0; const e = S.map(q => { const w = Math.exp((q[0] / mMax + q[1] / hMax + q[2]) / 0.5); z += w; return w; });
+    auto.yAtt = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0);
+  } else { o.sx = o.sy = o.rx = o.ry = 0; }
+  auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;
 }
-function lightFromExposure(t, N, iso) { return 12.5 * N * N / (t * iso); } // light-meter equation, K = 12.5
 function meter(now) {
-  const set = track && track.getSettings ? track.getSettings() : {}, st = frameStats(video, video.videoWidth, video.videoHeight);
+  const set = track && track.getSettings ? track.getSettings() : {}, o = auto.obs;
+  const y = auto.yAtt == null ? auto.y : 0.5 * auto.y + 0.5 * auto.yAtt;   // [assumption] half whole frame, half where attention goes
   let L;
   if (set.exposureTime && set.iso) { L = lightFromExposure(set.exposureTime / 10000, 1.8, set.iso); auto.how = "camera exposure"; } // [assumption] f/1.8
   else { // [assumption] no exposure data: a well-exposed, clean frame is read as a lit room (50 cd/m2);
          // a frame the camera couldn't brighten, or a grainy one (high gain), is read as darker.
-    let noise = 1.2;
-    if (auto.prev) { const d = []; for (let i = 0; i < 4096; i++) d.push(Math.abs(st.patch[i] - auto.prev[i])); d.sort((p, q) => p - q); noise = Math.max(0.3, d[2048] * 1.05); }
-    auto.prev = st.patch;
-    L = 50 * Math.min(1, st.y / 0.18) * Math.min(1, (1.2 / noise) ** 2); auto.how = "the picture itself (rough)";
+    L = 50 * Math.min(1, y / 0.18) * Math.min(1, (1.0 / Math.max(o.sigma, 0.3)) ** 2); auto.how = "the picture itself (rough)";
   }
-  const target = Math.max(-3, Math.min(4, Math.log10(Math.max(L, 1e-4))));
-  state.scene += (target - state.scene) * 0.25;
+  const zk = Math.max(-3, Math.min(4, Math.log10(Math.max(L, 1e-4))));
+  auto.kP += 0.05 * 0.05; if (Math.abs(zk - state.scene) > 1) auto.kP += 1;  // falcon: kalman filter on the light level (jump -> trust the new reading)
+  const K = auto.kP / (auto.kP + 0.3 * 0.3); state.scene += K * (zk - state.scene); auto.kP *= 1 - K;
   const dt = auto.lastT ? Math.min(5, (now - auto.lastT) / 1000) : 0; auto.lastT = now; // your eyes' clock
   if (10 ** state.scene >= 30) state.mins *= Math.exp(-dt / 5); else state.mins = Math.min(40, state.mins + dt / 60);
   ui();
 }
+function frameStats(el, ew, eh) { // photos: mean brightness of the whole picture
+  m2.drawImage(el, 0, 0, ew, eh, 0, 0, GW, GH);
+  const a = m2.getImageData(0, 0, GW, GH).data; let y = 0;
+  for (let i = 0; i < a.length; i += 4) y += 0.2126 * lin(a[i]) + 0.7152 * lin(a[i + 1]) + 0.0722 * lin(a[i + 2]);
+  return { y: y / (GW * GH) };
+}
+function lightFromExposure(t, N, iso) { return 12.5 * N * N / (t * iso); } // light-meter equation, K = 12.5
 function exif(buf) { // exposure time, f-number, iso from a jpeg
   try {
     const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return null;
@@ -291,7 +346,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -300,7 +355,8 @@ async function openCam(quiet) {
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
-    video = v; track = st.getVideoTracks()[0]; state.mins = 10; say(""); show(true); ui();
+    video = v; track = st.getVideoTracks()[0];
+    auto.rvfc = !!v.requestVideoFrameCallback; if (auto.rvfc) { const tick = () => { auto.fresh = true; if (video === v) v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); } state.mins = 10; say(""); show(true); ui();
     try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
   } catch (e) { wantCam = false; if (src) return; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site in your browser, then try again. or open a photo with the picture button." : "no camera answered. plug one in and try again, or open a photo with the picture button.", true); }
 }
@@ -345,7 +401,8 @@ function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
   const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
-  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}` : "";
+  const acc = video && auto.obs.nmax > 1 ? ` · grain averaged over ${auto.obs.nmax} frames` : "";
+  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}${acc}` : "";
   $("read").title = auto.how ? "light read from " + auto.how : "";
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
   for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }

@@ -147,3 +147,18 @@ def test_brightness_night_is_shown_dark():
     day = render(_scene(500), 4, Observer(minutes_in_dark=0), Display())
     night = render(_scene(0.05), 4, Observer(minutes_in_dark=30), Display(20, "Dark"))
     assert night.rgb.mean() < 0.6 * day.rgb.mean()
+
+
+def test_reconstruction_noise_falls_as_sqrt_n_and_follows_real_change():
+    from eyetrue.reconstruct.accumulate import accumulate, frames_needed, global_flow
+    rng = np.random.default_rng(0); truth = rng.uniform(40, 200, (40, 40)); sigma = 8.0
+    frames = truth + rng.normal(0, sigma, (16, 40, 40))
+    est, n = accumulate(frames, sigma, 16)
+    assert np.std(est - truth) == pytest.approx(sigma / 4, rel=0.15)          # aureon owl: sigma_n = sigma_1 / sqrt(n)
+    assert frames_needed(8.0) == 32 and frames_needed(0.5) == 1 and frames_needed(3.0) == 9
+    moved = frames.copy(); moved[8:, 10:20, 10:20] += 100                      # an object appears at frame 8
+    est2, n2 = accumulate(moved, sigma, 16)
+    assert abs((est2 - truth)[10:20, 10:20].mean() - 100) < 3                  # no ghost: the estimate follows it
+    yy, xx = np.mgrid[:60, :80]; img = 100 + 50 * np.sin(xx / 6.0) * np.cos(yy / 7.0)
+    u, v = global_flow(img, 100 + 50 * np.sin((xx - 0.4) / 6.0) * np.cos((yy + 0.3) / 7.0))
+    assert u == pytest.approx(0.4, abs=0.05) and v == pytest.approx(-0.3, abs=0.05)
