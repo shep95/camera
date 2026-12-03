@@ -130,6 +130,7 @@ const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, 
                 localAdapt: true, adaptDeg: 2.0, localWhite: 0.5, follow: 0.5, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
+let facing = "environment", wantCam = false, lock = null;
 
 function say(t) { $("msg").textContent = t; }
 function prog(fs) {
@@ -175,7 +176,7 @@ function resize(w, h) {
 function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
 function render() {
   if (!ok || !src) return;
-  const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = W / s.fov;
+  const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
   bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
   gl.viewport(0, 0, W, H);
   // 1: camera pixels -> scene light (relative), cone + rod logs
@@ -263,22 +264,27 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("viewlinks").hidden = !on; }
-function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; }
-async function openCam() {
+function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+async function openCam(quiet) {
   if (!ok) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this page can't reach a camera here. choose a photo instead, or open the page over https."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (!quiet) say("this page can't reach a camera here. choose a photo instead, or open the page over https."); return; }
   try {
-    stopCam();
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    stopCam(); wantCam = true;
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
-    video = v; track = st.getVideoTracks()[0]; state.mins = 10; show(true);
-  } catch (e) { say(e && e.name === "NotAllowedError" ? "the camera was blocked. allow it in the browser, or choose a photo." : "couldn't open a camera. choose a photo instead."); }
+    video = v; track = st.getVideoTracks()[0]; state.mins = 10; say(""); show(true); ui();
+    try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
+  } catch (e) { wantCam = false; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site, then open it again." : "no camera answered. choose a photo instead."); }
 }
+document.addEventListener("visibilitychange", () => { // camera off while the app is in the background, back on when it returns
+  if (document.hidden) { if (video) { stopCam(); show(false); src = null; } } else if (wantCam && !video) openCam(true);
+});
 function loadImage(url, meta) {
   return new Promise((res, rej) => {
     const im = new Image();
     im.onload = () => {
-      stopCam(); const [w, h] = fit(im.naturalWidth, im.naturalHeight, Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+      wantCam = false; stopCam(); const [w, h] = fit(im.naturalWidth, im.naturalHeight, Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h);
       resize(w, h); src = cv;
       if (auto.on) { // a photo: light from its exposure data when it has any; eyes assumed settled to the scene [assumption]
@@ -293,10 +299,15 @@ function loadImage(url, meta) {
   });
 }
 function save() {
+  if (!src) return;
   render();
-  canvas.toBlob(b => {
-    const a = document.createElement("a"), d = new Date(), p = n => String(n).padStart(2, "0");
-    a.href = URL.createObjectURL(b); a.download = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+  $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
+  canvas.toBlob(async b => {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+    const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches; // phones: hand it to the share sheet so it can go to photos
+    try { const fl = new File([b], name, { type: "image/jpeg" }); if (coarse && navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, "image/jpeg", 0.95);
 }
@@ -310,10 +321,12 @@ function ui() {
   $("read").innerHTML = `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}`;
   $("read").title = auto.how ? "light read from " + auto.how : "";
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
+  $("flip").textContent = video ? "flip" : "camera"; $("save").setAttribute("aria-label", video ? "take the photo" : "save this photo");
   dirty = true;
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
-$("bcam").addEventListener("click", openCam); $("again").addEventListener("click", openCam);
+$("bcam").addEventListener("click", () => openCam());
+$("flip").addEventListener("click", () => { if (video) facing = facing === "environment" ? "user" : "environment"; openCam(); });
 const pick = () => $("file").click(); $("bphoto").addEventListener("click", pick); $("again2").addEventListener("click", pick);
 $("file").addEventListener("change", async e => {
   const fl = e.target.files[0]; e.target.value = ""; if (!fl) return;
@@ -325,3 +338,7 @@ $("save").addEventListener("click", save);
 try { init(); } catch (e) { say(e.message); $("bcam").disabled = true; }
 ui(); requestAnimationFrame(loop);
 window.LN = { state, auto, ui, loadImage, render, Eye, exif };
+if (location.protocol !== "file:") { // opened like an app: go straight to the camera, and keep working offline
+  if (ok) openCam(true);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}

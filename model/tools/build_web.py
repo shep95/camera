@@ -44,5 +44,18 @@ for name, text in (("index.html", html), ("styles.css", face + css), ("app.js", 
     open(os.path.join(dist, name), "w").write(text)
 for *_, fn in FONTS:
     shutil.copy(os.path.join(ROOT, "web", "fonts", fn), os.path.join(dist, "fonts", fn))
+# app shell: manifest, offline worker (cache name = hash of the files), icons drawn here
+import hashlib
+from PIL import Image, ImageDraw
+ver = hashlib.sha1((html + css + js).encode()).hexdigest()[:10]
+shutil.copy(os.path.join(ROOT, "web", "static", "manifest.webmanifest"), dist)
+open(os.path.join(dist, "sw.js"), "w").write(open(os.path.join(ROOT, "web", "static", "sw.js")).read().replace("__VERSION__", ver))
+os.makedirs(os.path.join(dist, "icons"), exist_ok=True)
+def icon(n, name, scale):
+    S = n * 4; im = Image.new("RGB", (S, S), "#070909"); d = ImageDraw.Draw(im); c = S / 2; r = S * 0.30 * scale
+    d.ellipse([c - r, c - r, c + r, c + r], outline="#eef0ee", width=max(2, int(S * 0.022 * scale)))
+    r2 = r * 0.78; d.ellipse([c - r2, c - r2, c + r2, c + r2], fill="#5c8c54")
+    im.resize((n, n), Image.LANCZOS).save(os.path.join(dist, "icons", name))
+icon(192, "icon-192.png", 1.0); icon(512, "icon-512.png", 1.0); icon(512, "icon-maskable-512.png", 0.78); icon(180, "apple-touch-icon.png", 1.0)
 assert "<style" not in html and "style=" not in html and "fonts.googleapis" not in html
 print("wrote", dist, {n: os.path.getsize(os.path.join(dist, n)) for n in ("index.html", "styles.css", "app.js")})

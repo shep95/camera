@@ -2,41 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070909">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>literally nothing</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app" id="app">
-  <div class="stage">
-    <header>
-      <div class="mark">literally nothing</div>
-      <div class="links" id="viewlinks" hidden>
-        <button class="q" data-view="0" aria-pressed="true">your eyes</button>
-        <button class="q" data-view="0.5" aria-pressed="false">side by side</button>
-        <button class="q" data-view="1" aria-pressed="false">the camera</button>
-      </div>
-    </header>
-    <div class="view">
-      <canvas id="c"></canvas>
-      <div class="empty">
-        <h1>see it the way you saw it.</h1>
-        <em>the camera shows what the sensor caught. this shows what your eyes would.</em>
-        <div class="row0">
-          <button class="go" id="bcam">open camera</button>
-          <button class="q" id="bphoto">choose a photo</button>
-        </div>
-        <div class="msg" id="msg" role="status"></div>
-        <input type="file" id="file" accept="image/*" hidden>
-      </div>
+  <canvas id="c"></canvas>
+  <header>
+    <div class="mark">literally nothing</div>
+    <div class="links" id="viewlinks" hidden>
+      <button class="q" data-view="0" aria-pressed="true">your eyes</button>
+      <button class="q" data-view="0.5" aria-pressed="false">side by side</button>
+      <button class="q" data-view="1" aria-pressed="false">the camera</button>
     </div>
-    <footer>
-      <div class="read" id="read"></div>
-      <button class="q" id="again">camera</button>
-      <button class="q" id="again2">photo</button>
-      <button class="go" id="save">save</button>
-    </footer>
+  </header>
+  <div class="empty">
+    <h1>see it the way you saw it.</h1>
+    <em>the camera shows what the sensor caught. this shows what your eyes would.</em>
+    <div class="row0">
+      <button class="go" id="bcam">open camera</button>
+      <button class="q" id="bphoto">choose a photo</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <input type="file" id="file" accept="image/*" hidden>
   </div>
+  <footer>
+    <div class="read" id="read"></div>
+    <div class="bar">
+      <button class="q" id="again2">photo</button>
+      <button class="shut" id="save" aria-label="take the photo"></button>
+      <button class="q" id="flip">flip</button>
+    </div>
+  </footer>
 </div>
 <script src="app.js"></script>
 </body>
