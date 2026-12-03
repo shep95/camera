@@ -1,0 +1,327 @@
+"use strict";
+const K = {"scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
+
+/* ---------- eye model, javascript side (mirrors the python reference) ---------- */
+const Eye = {
+  pupil(L, fovDeg, age) {
+    const a = Math.PI * (fovDeg / 2) ** 2, x = (Math.max(L, 1e-9) * a / 846) ** 0.41;
+    const d = 7.75 - 5.75 * x / (x + 2), y = age < 20 ? 19.291 + 44.03 * Math.exp(-age / 4.8441) : age;
+    return d + (y - 28.58) * (0.02132 - 0.009562 * d);
+  },
+  lens(age) {
+    const a = Math.max(age, 20), d = a <= 60 ? 0.012 * (a - 32) : 0.012 * 28 + 0.040 * (a - 60);
+    return 10 ** (-0.5 * d);
+  },
+  logThr(t) { const D = K.dark; return Math.min(D.C_PLATEAU + D.C0 * Math.exp(-t / D.TAU_C), D.ROD_FINAL + D.R0 * Math.exp(-t / D.TAU_R)); },
+  rod(t) { return 1 - Math.exp(-t / K.dark.TAU_R); },
+  cutTable(age) {
+    const ages = K.cut_ages, i = Math.max(0, Math.min(ages.length - 2, Math.floor((age - ages[0]) / (ages[1] - ages[0]))));
+    const w = Math.max(0, Math.min(1, (age - ages[i]) / (ages[i + 1] - ages[i])));
+    return K.cut[i].map((v, j) => v * (1 - w) + K.cut[i + 1][j] * w);
+  },
+  glare(ppd, w, h, age, p, maxLod) {
+    const c = 1 + (age / 62.5) ** 4, k0 = 2 * Math.PI * (Math.PI / 180) ** 2, W = [], Lod = [];
+    const t0 = Math.max(0.1, 0.5 / ppd), far = Math.hypot(w, h) / ppd;
+    for (let k = 0; k < 14 && t0 * 2 ** k < far; k++) {
+      const a = t0 * 2 ** k, b = 2 * a;
+      W.push(k0 * (10 * (1 / a - 1 / b) + c * (5 * Math.log(b / a) + 0.1 * p * (b - a)) + 0.00125 * p * (b * b - a * a)));
+      Lod.push(Math.max(0, Math.min(maxLod, Math.log2(2 * b * ppd))));
+    }
+    return { W, Lod };
+  },
+  display(L) { // [assumption] you look at the screen in the same light as the scene
+    const white = Math.max(20, Math.min(400, 5 * L));
+    const s = L >= 30 ? [1, 0.69, 1] : L >= 0.5 ? [0.9, 0.59, 0.9] : [0.8, 0.525, 0.8];
+    return [s[0], s[1], s[2], white * 0.2];
+  },
+};
+
+/* ---------- shaders ---------- */
+const n_ = 0.2, NBB = 0.725 * (1 / n_) ** 0.2, ZZ = 1.48 + Math.sqrt(n_), CK = (1.64 - 0.29 ** n_) ** 0.73;
+const f = v => { const s = String(v); return /[.e]/.test(s) ? s : s + ".0"; };
+const v3 = a => `vec3(${a.map(f).join(",")})`;
+const VS = `#version 300 es
+out vec2 vUV; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
+const FS1 = `#version 300 es
+precision highp float; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
+layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
+vec3 dec(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045,c)); }
+void main(){ vec3 l=dec(texture(uSrc,vUV).rgb); float mx=max(l.r,max(l.g,l.b));
+  l*=mix(1.,uBoost,smoothstep(.92,1.,mx));
+  vec3 x=vec3(dot(l,${v3(K.rgb2xyz[0])}),dot(l,${v3(K.rgb2xyz[1])}),dot(l,${v3(K.rgb2xyz[2])}));
+  o0=vec4(x,1.); o1=vec4(log(max(x.y,1e-4))*.4342944819, log(max(dot(x,${v3(K.scot)}),1e-5))*.4342944819,0.,1.); }`;
+const FS2 = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D uXYZ, uLog; uniform vec2 uRes; uniform float uMaxLod,uAdaptLod,uScene,uLens,uRod,uThr,uLW,uFollow,uPPD,uAcuity;
+uniform vec2 uTint; uniform int uNG; uniform float uGW[14]; uniform float uGL[14]; uniform float uCut[${K.cut_logL.length}]; uniform vec4 uDisp;
+in vec2 vUV; out vec4 o;
+const float V0=${f(K.V0)}, MA=${f(K.MA)}, MB=${f(K.MB)}, NBB=${f(NBB)}, ZZ=${f(ZZ)}, CK=${f(CK)};
+const vec3 SC=${v3(K.scot)}; const vec2 D65=vec2(.3127,.3290);
+const mat3 M16=mat3(.401288,-.250268,-.002079, .650173,1.204414,.048952, -.051461,.045854,.953127);
+const mat3 M16I=mat3(1.86206786,.38752654,-.0158415, -1.01125463,.62144744,-.03412294, .14918678,-.00897399,1.04996444);
+float l10(float x){ return log(x)*.4342944819; }
+vec4 blur(sampler2D t, vec2 uv, float lod){ vec2 px=exp2(lod)/uRes*.75; vec4 s=vec4(0.);
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=textureLod(t,uv+vec2(float(i),float(j))*px,lod); return s/9.; }
+float lmes(float m,float Lp,float Ls){ return (m*Lp+(1.-m)*Ls*V0)/(m+(1.-m)*V0); }
+float mesM(float Lp,float Ls){ Lp=max(Lp,1e-12); Ls=max(Ls,1e-12); float lo=0.,hi=1.;
+  for(int i=0;i<26;i++){ float mid=.5*(lo+hi); if(MA+MB*l10(lmes(mid,Lp,Ls))-mid>0.) lo=mid; else hi=mid; }
+  float m=clamp(.5*(lo+hi),0.,1.); if(Lp>=5.) m=1.; if(Ls<=.005) m=0.; return m; }
+float FL(float LA){ float k=1./(5.*LA+1.); float k4=k*k*k*k; return .2*k4*5.*LA+.1*(1.-k4)*(1.-k4)*pow(5.*LA,1./3.); }
+vec3 comp(vec3 x,float fl){ vec3 p=pow(fl*abs(x)/100.,vec3(.42)); return 400.*sign(x)*p/(27.13+p)+.1; }
+void vc(vec3 w,float LA,float F,out vec3 D,out float fl,out float Aw){ vec3 rw=M16*w;
+  float d=clamp(F*(1.-(1./3.6)*exp((-LA-42.)/92.)),0.,1.); D=d*w.y/rw+1.-d; fl=FL(LA);
+  vec3 a=comp(D*rw,fl); Aw=(2.*a.r+a.g+.05*a.b-.305)*NBB; }
+float cut(float logL){ float t=clamp((logL-(${f(K.cut_logL[0])}))/${f(K.cut_logL[1] - K.cut_logL[0])},0.,${f(K.cut_logL.length - 1)});
+  int i=int(min(floor(t),${f(K.cut_logL.length - 2)})); return mix(uCut[i],uCut[i+1],t-float(i)); }
+void main(){
+  vec3 x=texture(uXYZ,vUV).rgb, veil=vec3(0.);
+  for(int i=0;i<14;i++){ if(i>=uNG) break; veil+=uGW[i]*textureLod(uXYZ,vUV,uGL[i]).rgb; }
+  x+=veil; x.z*=uLens;
+  vec2 gl=textureLod(uLog,vUV,uMaxLod).rg; float s=uScene/pow(10.,gl.r);
+  vec2 ll= uAdaptLod>=uMaxLod ? gl : blur(uLog,vUV,uAdaptLod).rg;
+  float Lp=max(x.y*s,1e-9), Ls=max(dot(x,SC)*s,0.);
+  float LaP=(pow(10.,ll.r)+veil.y)*s, LaS=(pow(10.,ll.g)+max(dot(veil,SC),0.))*s;
+  float m=mesM(LaP,LaS), LaM=lmes(m,max(LaP,1e-12),max(LaS,1e-12));
+  float gP=pow(10.,gl.r)*s, gS=pow(10.,gl.g)*s, LaG=lmes(mesM(gP,gS),gP,gS);
+  float mE=1.-(1.-m)*uRod, Lm=lmes(mE,Lp,Ls);
+  vec3 av=textureLod(uXYZ,vUV,uMaxLod).rgb; av.z*=uLens; vec2 wxy=D65+uFollow*(av.xy/(av.x+av.y+av.z)-D65);
+  vec3 white=vec3(wxy.x/wxy.y,1.,(1.-wxy.x-wxy.y)/wxy.y)*100.;
+  float Lw=5.*pow(LaG,1.-uLW)*pow(max(LaM,1e-9),uLW);
+  vec3 rel=x*s*(Lm/Lp)/Lw*100.; vec3 r2=rel/max(rel.y/400.,1.);
+  vec3 D; float fl,Aw; vc(white,max(LaM,1e-4),1.,D,fl,Aw);
+  vec3 ra=comp(D*(M16*r2),fl);
+  float a=ra.r-12.*ra.g/11.+ra.b/11., b=(ra.r+ra.g-2.*ra.b)/9., h=atan(b,a), et=.25*(cos(2.+h)+3.8);
+  float A=(2.*ra.r+ra.g+.05*ra.b-.305)*NBB, J= A>0. ? 100.*pow(A/Aw,.69*ZZ) : 0.;
+  float t=(50000./13.*NBB)*et*sqrt(a*a+b*b)/(ra.r+ra.g+1.05*ra.b);
+  float M=pow(max(t,0.),.9)*sqrt(J/100.)*CK*pow(fl,.25);
+  vec3 disp=vec3(0.);
+  if(J>0.){ vec3 D2; float fl2,Aw2; vec3 dw=vec3(D65.x/D65.y,1.,(1.-D65.x-D65.y)/D65.y)*100.; vc(dw,uDisp.w,uDisp.x,D2,fl2,Aw2);
+    float C=M/pow(fl2,.25), t2=pow(C/(sqrt(J/100.)*CK),1./.9), A2=Aw2*pow(J/100.,1./(uDisp.y*ZZ));
+    float p2=A2/NBB+.305, p3=1.05, a2=0., b2=0.;
+    if(t2>1e-9){ float p1=(50000./13.*uDisp.z*NBB*et)/t2, sh=sin(h), ch=cos(h), nn=p2*(2.+p3)*(460./1403.);
+      if(abs(sh)>=abs(ch)){ b2=nn/(p1/sh+(2.+p3)*(220./1403.)*(ch/sh)-27./1403.+p3*(6300./1403.)); a2=b2*ch/sh; }
+      else { a2=nn/(p1/ch+(2.+p3)*(220./1403.)-(27./1403.-p3*(6300./1403.))*(sh/ch)); b2=a2*sh/ch; } }
+    vec3 r=vec3(460.*p2+451.*a2+288.*b2,460.*p2-891.*a2-261.*b2,460.*p2-220.*a2-6300.*b2)/1403.-.1;
+    disp=M16I*((sign(r)*100./fl2*pow(27.13*abs(r)/(400.-abs(r)),vec3(1./.42)))/D2); }
+  if(any(isnan(disp))||any(isinf(disp))||any(lessThan(disp,vec3(0.)))) disp=vec3(95.047,100.,108.883)*clamp(rel.y/100.,0.,1.);
+  vec2 xy=disp.xy/(disp.x+disp.y+disp.z+1e-12); xy=xy*mE+uTint*(1.-mE);
+  float vx=Lm/uThr, Y=disp.y*vx*vx/(1.+vx*vx);
+  vec3 outc= (Y>0.&&xy.y>1e-6) ? vec3(xy.x*Y/xy.y,Y,(1.-xy.x-xy.y)*Y/xy.y) : vec3(0.);
+  float u=cut(l10(max(LaM,1e-9))), ue=pow(u,mE)*pow(min(u,${f(K.ROD_MAX_CPD)}),1.-mE);
+  float sig= ue>=uPPD*.5 ? 0. : ${f(K.KSIG)}/ue*uPPD;
+  o=vec4(outc, uAcuity*max(0.,log2(max(sig*3.4641,1e-3)))); }`;
+const FS3 = `#version 300 es
+precision highp float; precision highp sampler2D; uniform sampler2D uDispT,uSrc; uniform vec2 uRes; uniform float uSplit; in vec2 vUV; out vec4 o;
+vec3 enc(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(.0031308,c)); }
+void main(){
+  if(vUV.x<uSplit){ o=vec4(texture(uSrc,vUV).rgb,1.); }
+  else { float lod=textureLod(uDispT,vUV,0.).a; vec3 x;
+    if(lod<.01) x=textureLod(uDispT,vUV,0.).rgb;
+    else { vec2 px=exp2(lod)/uRes*.75; x=vec3(0.); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) x+=textureLod(uDispT,vUV+vec2(float(i),float(j))*px,lod).rgb; x/=9.; }
+    x/=100.; vec3 l=vec3(dot(x,${v3(K.xyz2rgb[0])}),dot(x,${v3(K.xyz2rgb[1])}),dot(x,${v3(K.xyz2rgb[2])}));
+    o=vec4(enc(clamp(l,0.,1.)),1.); }
+  if(uSplit>0.&&uSplit<1.&&abs(vUV.x-uSplit)*uRes.x<1.) o=vec4(vec3(.85),1.); }`;
+
+/* ---------- renderer ---------- */
+const $ = id => document.getElementById(id);
+const canvas = $("c");
+const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false });
+const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, split: 0,
+                localAdapt: true, adaptDeg: 2.0, localWhite: 0.5, follow: 0.5, tint: [0.300, 0.315] };
+let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
+const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
+
+function say(t) { $("msg").textContent = t; }
+function prog(fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u };
+}
+function tex(w, h, fmt) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  if (fmt) gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, fmt, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fmt ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+function fbo(ts) {
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  ts.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0));
+  gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("this device can't run the eye model (no float render targets).");
+  return fb;
+}
+function init() {
+  if (!gl) throw new Error("this browser has no webgl2, which the eye model needs.");
+  if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) throw new Error("this device can't run the eye model (no float render targets).");
+  P.a = prog(FS1); P.b = prog(FS2); P.c = prog(FS3);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  T.src = tex(); ok = true;
+}
+function resize(w, h) {
+  if (w === W && h === H) return;
+  for (const k of ["xyz", "log", "disp"]) if (T[k]) gl.deleteTexture(T[k]);
+  W = w; H = h; canvas.width = w; canvas.height = h;
+  T.xyz = tex(w, h, gl.RGBA16F); T.log = tex(w, h, gl.RGBA16F); T.disp = tex(w, h, gl.RGBA16F);
+  T.fa = fbo([T.xyz, T.log]); T.fb = fbo([T.disp]);
+}
+function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+function render() {
+  if (!ok || !src) return;
+  const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = W / s.fov;
+  bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  gl.viewport(0, 0, W, H);
+  // 1: camera pixels -> scene light (relative), cone + rod logs
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.useProgram(P.a.p);
+  gl.uniform1i(P.a.u.uSrc, 0); gl.uniform1f(P.a.u.uBoost, s.boost); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  bind(1, T.xyz); gl.generateMipmap(gl.TEXTURE_2D); bind(2, T.log); gl.generateMipmap(gl.TEXTURE_2D);
+  // 2: the eye
+  const u = P.b.u, g = s.glare ? Eye.glare(ppd, W, H, s.age, s.iris, maxLod) : { W: [], Lod: [] };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.useProgram(P.b.p);
+  gl.uniform1i(u.uXYZ, 1); gl.uniform1i(u.uLog, 2); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uMaxLod, maxLod);
+  gl.uniform1f(u.uAdaptLod, s.localAdapt ? Math.min(maxLod, Math.max(0, Math.log2(s.adaptDeg * ppd * 3.4641))) : maxLod);
+  gl.uniform1f(u.uScene, L); gl.uniform1f(u.uLens, Eye.lens(s.age)); gl.uniform1f(u.uRod, Eye.rod(s.mins)); gl.uniform1f(u.uThr, 10 ** Eye.logThr(s.mins));
+  gl.uniform1f(u.uLW, s.localWhite); gl.uniform1f(u.uFollow, s.follow); gl.uniform1f(u.uPPD, ppd); gl.uniform1f(u.uAcuity, s.acuity ? 1 : 0);
+  gl.uniform2f(u.uTint, s.tint[0], s.tint[1]); gl.uniform1i(u.uNG, g.W.length);
+  if (g.W.length) { gl.uniform1fv(u.uGW, new Float32Array(g.W)); gl.uniform1fv(u.uGL, new Float32Array(g.Lod)); }
+  gl.uniform1fv(u.uCut, new Float32Array(Eye.cutTable(s.age))); gl.uniform4fv(u.uDisp, Eye.display(L));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  bind(3, T.disp); gl.generateMipmap(gl.TEXTURE_2D);
+  // 3: to the screen
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(P.c.p);
+  gl.uniform1i(P.c.u.uDispT, 3); gl.uniform1i(P.c.u.uSrc, 0); gl.uniform2f(P.c.u.uRes, W, H); gl.uniform1f(P.c.u.uSplit, s.split);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
+function loop(now) {
+  if (video && video.readyState >= 2) {
+    const [w, h] = fit(video.videoWidth, video.videoHeight, 1280);
+    if (w > 2) { resize(w, h); src = video; if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); } dirty = true; }
+  }
+  if (dirty) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- automatic settings: the app reads the light itself ---------- */
+const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = 64; m2.canvas.height = 100;
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+function frameStats(el, ew, eh) { // mean brightness of the whole frame + pixel flicker of a centre patch
+  m2.drawImage(el, 0, 0, ew, eh, 0, 0, 64, 36);
+  const a = m2.getImageData(0, 0, 64, 36).data; let y = 0;
+  for (let i = 0; i < a.length; i += 4) y += 0.2126 * lin(a[i]) + 0.7152 * lin(a[i + 1]) + 0.0722 * lin(a[i + 2]);
+  m2.drawImage(el, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, 36, 64, 64);
+  const b = m2.getImageData(0, 36, 64, 64).data, g = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) g[i] = b[i * 4 + 1];
+  return { y: y / 2304, patch: g };
+}
+function lightFromExposure(t, N, iso) { return 12.5 * N * N / (t * iso); } // light-meter equation, K = 12.5
+function meter(now) {
+  const set = track && track.getSettings ? track.getSettings() : {}, st = frameStats(video, video.videoWidth, video.videoHeight);
+  let L;
+  if (set.exposureTime && set.iso) { L = lightFromExposure(set.exposureTime / 10000, 1.8, set.iso); auto.how = "camera exposure"; } // [assumption] f/1.8
+  else { // [assumption] no exposure data: a well-exposed, clean frame is read as a lit room (50 cd/m2);
+         // a frame the camera couldn't brighten, or a grainy one (high gain), is read as darker.
+    let noise = 1.2;
+    if (auto.prev) { const d = []; for (let i = 0; i < 4096; i++) d.push(Math.abs(st.patch[i] - auto.prev[i])); d.sort((p, q) => p - q); noise = Math.max(0.3, d[2048] * 1.05); }
+    auto.prev = st.patch;
+    L = 50 * Math.min(1, st.y / 0.18) * Math.min(1, (1.2 / noise) ** 2); auto.how = "the picture itself (rough)";
+  }
+  const target = Math.max(-3, Math.min(4, Math.log10(Math.max(L, 1e-4))));
+  state.scene += (target - state.scene) * 0.25;
+  const dt = auto.lastT ? Math.min(5, (now - auto.lastT) / 1000) : 0; auto.lastT = now; // your eyes' clock
+  if (10 ** state.scene >= 30) state.mins *= Math.exp(-dt / 5); else state.mins = Math.min(40, state.mins + dt / 60);
+  ui();
+}
+function exif(buf) { // exposure time, f-number, iso from a jpeg
+  try {
+    const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return null;
+    for (let o = 2; o < v.byteLength - 4;) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le), out = {};
+        const ifd = (p, f) => { const n = u16(p); for (let i = 0; i < n; i++) f(u16(p + 2 + i * 12), p + 2 + i * 12); };
+        let sub = 0; ifd(t + u32(t + 4), (tag, e) => { if (tag === 0x8769) sub = u32(e + 8); });
+        if (!sub) return null;
+        ifd(t + sub, (tag, e) => {
+          const r = () => { const q = t + u32(e + 8); return u32(q) / u32(q + 4); };
+          if (tag === 0x829A) out.t = r(); if (tag === 0x829D) out.N = r(); if (tag === 0x8827) out.iso = u16(e + 2) === 4 ? u32(e + 8) : u16(e + 8);
+        });
+        return out.t && out.N && out.iso ? out : null;
+      }
+      if ((mk & 0xFF00) !== 0xFF00) return null; o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* ---------- sources ---------- */
+function show(on) { $("app").classList.toggle("has", on); $("viewlinks").hidden = !on; }
+function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; }
+async function openCam() {
+  if (!ok) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this page can't reach a camera here. choose a photo instead, or open the page over https."); return; }
+  try {
+    stopCam();
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
+    video = v; track = st.getVideoTracks()[0]; state.mins = 10; show(true);
+  } catch (e) { say(e && e.name === "NotAllowedError" ? "the camera was blocked. allow it in the browser, or choose a photo." : "couldn't open a camera. choose a photo instead."); }
+}
+function loadImage(url, meta) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      stopCam(); const [w, h] = fit(im.naturalWidth, im.naturalHeight, Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h);
+      resize(w, h); src = cv;
+      if (auto.on) { // a photo: light from its exposure data when it has any; eyes assumed settled to the scene [assumption]
+        let L; if (meta) { L = lightFromExposure(meta.t, meta.N, meta.iso); auto.how = "the photo's exposure data"; }
+        else { L = 50 * Math.min(1, frameStats(cv, w, h).y / 0.18); auto.how = "the picture itself (rough)"; }
+        state.scene = Math.max(-3, Math.min(4, Math.log10(Math.max(L, 1e-4)))); state.mins = 30;
+      }
+      show(true); ui(); res();
+    };
+    im.onerror = () => { say("that file didn't open as a picture."); rej(new Error("image")); };
+    im.src = url;
+  });
+}
+function save() {
+  render();
+  canvas.toBlob(b => {
+    const a = document.createElement("a"), d = new Date(), p = n => String(n).padStart(2, "0");
+    a.href = URL.createObjectURL(b); a.download = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/jpeg", 0.95);
+}
+
+/* ---------- the only controls: which view, and save ---------- */
+function lightWord(v) { return v < -2 ? "starlight" : v < -0.7 ? "moonlight" : v < 0.7 ? "dusk" : v < 2.4 ? "a lit room" : v < 3.3 ? "an overcast day" : "sunlight"; }
+function ui() {
+  const s = state, L = 10 ** s.scene;
+  const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
+  const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
+  $("read").innerHTML = `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}`;
+  $("read").title = auto.how ? "light read from " + auto.how : "";
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
+  dirty = true;
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
+$("bcam").addEventListener("click", openCam); $("again").addEventListener("click", openCam);
+const pick = () => $("file").click(); $("bphoto").addEventListener("click", pick); $("again2").addEventListener("click", pick);
+$("file").addEventListener("change", async e => {
+  const fl = e.target.files[0]; e.target.value = ""; if (!fl) return;
+  const meta = exif(await fl.slice(0, 262144).arrayBuffer()), u = URL.createObjectURL(fl);
+  loadImage(u, meta).catch(() => {}).finally(() => URL.revokeObjectURL(u));
+});
+$("save").addEventListener("click", save);
+
+try { init(); } catch (e) { say(e.message); $("bcam").disabled = true; }
+ui(); requestAnimationFrame(loop);
+window.LN = { state, auto, ui, loadImage, render, Eye, exif };
