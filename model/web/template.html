@@ -21,66 +21,67 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:300 14px/1.5 Inter,system-ui,sans-serif;text-transform:lowercase;-webkit-font-smoothing:antialiased;scrollbar-color:var(--line2) var(--bg)}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--line2)}::-webkit-scrollbar-track{background:var(--bg)}
 html,body{overflow:hidden;overscroll-behavior:none}
-.app{position:fixed;inset:0;background:#000}
-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000}
-.has canvas{display:block}
-.snap canvas{opacity:.35}
+.app{position:fixed;inset:0;display:grid;grid-template:"top" auto "view" minmax(0,1fr) "read" auto "ctl" auto / minmax(0,1fr);gap:10px;background:var(--bg);
+  padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 button{font:inherit;color:inherit;text-transform:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-header{position:absolute;left:0;right:0;top:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));background:rgba(7,9,9,.62)}
+header{grid-area:top;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 20px;padding:0 4px}
 .mark{font:italic 400 22px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;white-space:nowrap}
 .links{display:flex;gap:18px;margin-left:auto}
-.q{color:rgba(238,240,238,.62);padding:8px 0;border-bottom:1px solid transparent;white-space:nowrap;transition:color .12s cubic-bezier(.2,0,0,1)}
+.q{color:var(--dim);padding:8px 0;border-bottom:1px solid transparent;white-space:nowrap;transition:color .12s cubic-bezier(.2,0,0,1)}
 .q:hover{color:var(--ink)}
 .q[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
-.go:focus-visible,.q:focus-visible,.shut:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
-.empty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;padding:0 24px}
-.has .empty{display:none}
-.empty h1{font:200 clamp(34px,6vw,56px)/1.02 Inter,sans-serif;letter-spacing:-.045em;margin:0 0 6px}
-.empty em{font:italic 400 clamp(22px,3.4vw,30px)/1.2 "Instrument Serif",Georgia,serif;color:var(--dim);display:block;margin-bottom:28px}
-.row0{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-.go{background:var(--accent);color:#070909;font-weight:400;padding:12px 20px}
-.msg{color:var(--dim);margin-top:18px;min-height:1.5em}
-footer{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:10px;padding:12px calc(20px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));background:rgba(7,9,9,.62)}
-.has footer{display:flex}
-.read{color:rgba(238,240,238,.7);font-size:13px;text-align:center}
+.go:focus-visible,.q:focus-visible,.shut:focus-visible,.k:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.view{grid-area:view;position:relative;min-width:0;min-height:0;border-radius:20px;background:#121514;border:1px solid var(--line);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+.has canvas{display:block}
+.snap canvas{opacity:.35}
+.state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:var(--dim)}
+.has .state{display:none}
+.go{background:var(--ink);color:#070909;font-weight:400;padding:11px 18px;border-radius:12px}
+.read{grid-area:read;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;color:var(--dim);font-size:13px;text-align:center;min-height:1.5em;padding:0 4px}
 .read b{font-weight:300;color:var(--ink)}
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:28px;width:100%;max-width:420px}
-.bar .q:first-child{justify-self:end}.bar .q:last-child{justify-self:start}
-.shut{width:68px;height:68px;border-radius:50%;border:2px solid var(--ink);padding:4px;background:var(--accent);background-clip:content-box;transition:padding .08s cubic-bezier(.2,0,0,1)}
-.shut:active{padding:8px}
+.keys{display:none;color:var(--faint)}
+.ctl{grid-area:ctl;display:flex;align-items:center;justify-content:center;gap:26px}
+.shut{width:66px;height:66px;border-radius:20px;background:var(--ink);transition:transform .08s cubic-bezier(.2,0,0,1)}
+.shut:active{transform:scale(.93)}
+.shut[disabled]{background:var(--line2);cursor:default}
+.k{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.12);display:grid;place-items:center;color:var(--ink);transition:background .12s cubic-bezier(.2,0,0,1)}
+.k:hover{background:rgba(255,255,255,.2)}
+.k svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:520px){.links{margin-left:0;width:100%;gap:16px}.mark{font-size:20px}}
+@media (orientation:landscape) and (min-width:640px){
+  .app{grid-template:"top ctl" auto "view ctl" minmax(0,1fr) "read ctl" auto / minmax(0,1fr) 84px;column-gap:14px}
+  .ctl{flex-direction:column}
+  .read{justify-content:flex-start;text-align:left}
+}
+@media (orientation:landscape) and (min-width:640px) and (pointer:fine){.keys{display:inline}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.snap canvas{opacity:1}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <canvas id="c"></canvas>
   <header>
     <div class="mark">literally nothing</div>
-    <div class="links" id="viewlinks" hidden>
+    <div class="links" id="viewlinks">
       <button class="q" data-view="0" aria-pressed="true">your eyes</button>
       <button class="q" data-view="0.5" aria-pressed="false">side by side</button>
       <button class="q" data-view="1" aria-pressed="false">the camera</button>
     </div>
   </header>
-  <div class="empty">
-    <h1>see it the way you saw it.</h1>
-    <em>the camera shows what the sensor caught. this shows what your eyes would.</em>
-    <div class="row0">
-      <button class="go" id="bcam">open camera</button>
-      <button class="q" id="bphoto">choose a photo</button>
+  <div class="view">
+    <canvas id="c"></canvas>
+    <div class="state">
+      <div id="msg" role="status">starting the camera…</div>
+      <button class="go" id="bcam" hidden>try the camera again</button>
     </div>
-    <div class="msg" id="msg" role="status"></div>
+  </div>
+  <div class="read"><span id="read"></span><span class="keys">space takes the photo · f flips the camera · o opens a photo · 1 2 3 switch the view</span></div>
+  <div class="ctl">
+    <button class="k" id="again2" aria-label="open a photo" title="open a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 16.5l4.5-4.5 3.5 3.5 3-3 5 5"/><circle cx="9" cy="9.5" r="1.3"/></svg></button>
+    <button class="shut" id="save" aria-label="take the photo" title="take the photo" disabled></button>
+    <button class="k" id="flip" aria-label="switch camera" title="switch camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button>
     <input type="file" id="file" accept="image/*" hidden>
   </div>
-  <footer>
-    <div class="read" id="read"></div>
-    <div class="bar">
-      <button class="q" id="again2">photo</button>
-      <button class="shut" id="save" aria-label="take the photo"></button>
-      <button class="q" id="flip">flip</button>
-    </div>
-  </footer>
 </div>
 <script>
 "use strict";
@@ -217,7 +218,7 @@ let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = f
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
 let facing = "environment", wantCam = false, lock = null;
 
-function say(t) { $("msg").textContent = t; }
+function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
 function prog(fs) {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
@@ -348,22 +349,22 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 }
 
 /* ---------- sources ---------- */
-function show(on) { $("app").classList.toggle("has", on); $("viewlinks").hidden = !on; }
+function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
 function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (!quiet) say("this page can't reach a camera here. choose a photo instead, or open the page over https."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
   try {
-    stopCam(); wantCam = true;
+    stopCam(); wantCam = true; if (!src) say("allow the camera when your browser asks.");
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
     video = v; track = st.getVideoTracks()[0]; state.mins = 10; say(""); show(true); ui();
     try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
-  } catch (e) { wantCam = false; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site, then open it again." : "no camera answered. choose a photo instead."); }
+  } catch (e) { wantCam = false; if (src) return; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site in your browser, then try again. or open a photo with the picture button." : "no camera answered. plug one in and try again, or open a photo with the picture button.", true); }
 }
 document.addEventListener("visibilitychange", () => { // camera off while the app is in the background, back on when it returns
-  if (document.hidden) { if (video) { stopCam(); show(false); src = null; } } else if (wantCam && !video) openCam(true);
+  if (document.hidden) { if (video) { stopCam(); show(false); src = null; say("starting the camera…"); } } else if (wantCam && !video) openCam(true);
 });
 function loadImage(url, meta) {
   return new Promise((res, rej) => {
@@ -403,16 +404,23 @@ function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
   const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
-  $("read").innerHTML = `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}`;
+  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}` : "";
   $("read").title = auto.how ? "light read from " + auto.how : "";
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
-  $("flip").textContent = video ? "flip" : "camera"; $("save").setAttribute("aria-label", video ? "take the photo" : "save this photo");
+  for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }
   dirty = true;
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
 $("bcam").addEventListener("click", () => openCam());
 $("flip").addEventListener("click", () => { if (video) facing = facing === "environment" ? "user" : "environment"; openCam(); });
-const pick = () => $("file").click(); $("bphoto").addEventListener("click", pick); $("again2").addEventListener("click", pick);
+const pick = () => $("file").click(); $("again2").addEventListener("click", pick);
+document.addEventListener("keydown", e => { // laptop: the keyboard runs the camera
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase(), onBtn = e.target.closest && e.target.closest("button");
+  if (k === " " || (k === "enter" && !onBtn)) { e.preventDefault(); save(); }
+  else if (k === "f") $("flip").click(); else if (k === "o") pick();
+  else if (k === "1" || k === "2" || k === "3") { state.split = [0, 0.5, 1][+k - 1]; ui(); }
+});
 $("file").addEventListener("change", async e => {
   const fl = e.target.files[0]; e.target.value = ""; if (!fl) return;
   const meta = exif(await fl.slice(0, 262144).arrayBuffer()), u = URL.createObjectURL(fl);
@@ -420,10 +428,11 @@ $("file").addEventListener("change", async e => {
 });
 $("save").addEventListener("click", save);
 
-try { init(); } catch (e) { say(e.message); $("bcam").disabled = true; }
+try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
 window.LN = { state, auto, ui, loadImage, render, Eye, exif };
-if (location.protocol !== "file:") { // opened like an app: go straight to the camera, and keep working offline
+if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
+else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

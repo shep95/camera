@@ -132,7 +132,7 @@ let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = f
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
 let facing = "environment", wantCam = false, lock = null;
 
-function say(t) { $("msg").textContent = t; }
+function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
 function prog(fs) {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
@@ -263,22 +263,22 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 }
 
 /* ---------- sources ---------- */
-function show(on) { $("app").classList.toggle("has", on); $("viewlinks").hidden = !on; }
+function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
 function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (!quiet) say("this page can't reach a camera here. choose a photo instead, or open the page over https."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
   try {
-    stopCam(); wantCam = true;
+    stopCam(); wantCam = true; if (!src) say("allow the camera when your browser asks.");
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
     video = v; track = st.getVideoTracks()[0]; state.mins = 10; say(""); show(true); ui();
     try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
-  } catch (e) { wantCam = false; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site, then open it again." : "no camera answered. choose a photo instead."); }
+  } catch (e) { wantCam = false; if (src) return; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site in your browser, then try again. or open a photo with the picture button." : "no camera answered. plug one in and try again, or open a photo with the picture button.", true); }
 }
 document.addEventListener("visibilitychange", () => { // camera off while the app is in the background, back on when it returns
-  if (document.hidden) { if (video) { stopCam(); show(false); src = null; } } else if (wantCam && !video) openCam(true);
+  if (document.hidden) { if (video) { stopCam(); show(false); src = null; say("starting the camera…"); } } else if (wantCam && !video) openCam(true);
 });
 function loadImage(url, meta) {
   return new Promise((res, rej) => {
@@ -318,16 +318,23 @@ function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
   const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
-  $("read").innerHTML = `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}`;
+  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}` : "";
   $("read").title = auto.how ? "light read from " + auto.how : "";
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
-  $("flip").textContent = video ? "flip" : "camera"; $("save").setAttribute("aria-label", video ? "take the photo" : "save this photo");
+  for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }
   dirty = true;
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
 $("bcam").addEventListener("click", () => openCam());
 $("flip").addEventListener("click", () => { if (video) facing = facing === "environment" ? "user" : "environment"; openCam(); });
-const pick = () => $("file").click(); $("bphoto").addEventListener("click", pick); $("again2").addEventListener("click", pick);
+const pick = () => $("file").click(); $("again2").addEventListener("click", pick);
+document.addEventListener("keydown", e => { // laptop: the keyboard runs the camera
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase(), onBtn = e.target.closest && e.target.closest("button");
+  if (k === " " || (k === "enter" && !onBtn)) { e.preventDefault(); save(); }
+  else if (k === "f") $("flip").click(); else if (k === "o") pick();
+  else if (k === "1" || k === "2" || k === "3") { state.split = [0, 0.5, 1][+k - 1]; ui(); }
+});
 $("file").addEventListener("change", async e => {
   const fl = e.target.files[0]; e.target.value = ""; if (!fl) return;
   const meta = exif(await fl.slice(0, 262144).arrayBuffer()), u = URL.createObjectURL(fl);
@@ -335,10 +342,11 @@ $("file").addEventListener("change", async e => {
 });
 $("save").addEventListener("click", save);
 
-try { init(); } catch (e) { say(e.message); $("bcam").disabled = true; }
+try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
 window.LN = { state, auto, ui, loadImage, render, Eye, exif };
-if (location.protocol !== "file:") { // opened like an app: go straight to the camera, and keep working offline
+if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
+else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
