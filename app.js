@@ -29,6 +29,8 @@ const Eye = {
     }
     return { W, Lod };
   },
+  W: 10 ** 1.255,
+  ltp(x) { return x <= -2.6 ? -0.72 : x >= 1.9 ? x - 1.255 : (0.249 * x + 0.65) ** 2.7 - 0.72; },
   display(L) { // [assumption] you look at the screen in the same light as the scene
     const white = Math.max(20, Math.min(400, 5 * L));
     const s = L >= 30 ? [1, 0.69, 1] : L >= 0.5 ? [0.9, 0.59, 0.9] : [0.8, 0.525, 0.8];
@@ -42,17 +44,25 @@ const f = v => { const s = String(v); return /[.e]/.test(s) ? s : s + ".0"; };
 const v3 = a => `vec3(${a.map(f).join(",")})`;
 const VS = `#version 300 es
 out vec2 vUV; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
-const FS1 = `#version 300 es
-precision highp float; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
-layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
+const FS0 = `#version 300 es
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc,uPrev; uniform float uA; in vec2 vUV; out vec4 o;
 vec3 dec(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045,c)); }
-void main(){ vec3 l=dec(texture(uSrc,vUV).rgb); float mx=max(l.r,max(l.g,l.b));
-  l*=mix(1.,uBoost,smoothstep(.92,1.,mx));
+const vec3 LY=vec3(.2126,.7152,.0722);
+void main(){ vec3 c=dec(texture(uSrc,vUV).rgb); if(uA>=1.){ o=vec4(c,1.); return; }
+  vec3 p=textureLod(uPrev,vUV,0.).rgb; float yc=dot(dec(textureLod(uSrc,vUV,2.).rgb),LY), yp=dot(textureLod(uPrev,vUV,2.).rgb,LY);
+  float d=abs(yc-yp)/(max(yc,yp)+.01);            // real change in the scene (not grain) -> follow it at once
+  o=vec4(mix(p,c,mix(uA,1.,smoothstep(.12,.35,d))),1.); }`;
+const FS1 = `#version 300 es
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
+layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
+void main(){ vec3 l=textureLod(uSrc,vUV,0.).rgb; float mx=min(l.r,min(l.g,l.b));
+  if(uBoost>1.){ vec3 l1=textureLod(uSrc,vUV,1.).rgb, l4=textureLod(uSrc,vUV,4.).rgb;   // only small blown-out spots are lights; a large blown area is a surface
+    l*=mix(1.,uBoost,smoothstep(.92,1.,min(mx,min(l1.r,min(l1.g,l1.b))))*(1.-smoothstep(.3,.6,min(l4.r,min(l4.g,l4.b))))); }
   vec3 x=vec3(dot(l,${v3(K.rgb2xyz[0])}),dot(l,${v3(K.rgb2xyz[1])}),dot(l,${v3(K.rgb2xyz[2])}));
   o0=vec4(x,1.); o1=vec4(log(max(x.y,1e-4))*.4342944819, log(max(dot(x,${v3(K.scot)}),1e-5))*.4342944819,0.,1.); }`;
 const FS2 = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D uXYZ, uLog; uniform vec2 uRes; uniform float uMaxLod,uAdaptLod,uScene,uLens,uRod,uThr,uLW,uFollow,uPPD,uAcuity;
+uniform sampler2D uXYZ, uLog; uniform vec2 uRes; uniform float uDB,uMaxLod,uAdaptLod,uScene,uLens,uRod,uThr,uLW,uFollow,uPPD,uAcuity;
 uniform vec2 uTint; uniform int uNG; uniform float uGW[14]; uniform float uGL[14]; uniform float uCut[${K.cut_logL.length}]; uniform vec4 uDisp;
 in vec2 vUV; out vec4 o;
 const float V0=${f(K.V0)}, MA=${f(K.MA)}, MB=${f(K.MB)}, NBB=${f(NBB)}, ZZ=${f(ZZ)}, CK=${f(CK)};
@@ -71,6 +81,8 @@ vec3 comp(vec3 x,float fl){ vec3 p=pow(fl*abs(x)/100.,vec3(.42)); return 400.*si
 void vc(vec3 w,float LA,float F,out vec3 D,out float fl,out float Aw){ vec3 rw=M16*w;
   float d=clamp(F*(1.-(1./3.6)*exp((-LA-42.)/92.)),0.,1.); D=d*w.y/rw+1.-d; fl=FL(LA);
   vec3 a=comp(D*rw,fl); Aw=(2.*a.r+a.g+.05*a.b-.305)*NBB; }
+float ltp(float x){ return x<=-2.6 ? -.72 : x>=1.9 ? x-1.255 : pow(.249*x+.65,2.7)-.72; }
+float lts(float x){ return x<=-3.94 ? -2.86 : x>=-1.44 ? x-.395 : pow(.405*x+1.6,2.18)-2.86; }
 float cut(float logL){ float t=clamp((logL-(${f(K.cut_logL[0])}))/${f(K.cut_logL[1] - K.cut_logL[0])},0.,${f(K.cut_logL.length - 1)});
   int i=int(min(floor(t),${f(K.cut_logL.length - 2)})); return mix(uCut[i],uCut[i+1],t-float(i)); }
 void main(){
@@ -79,14 +91,20 @@ void main(){
   x+=veil; x.z*=uLens;
   vec2 gl=textureLod(uLog,vUV,uMaxLod).rg; float s=uScene/pow(10.,gl.r);
   vec2 ll= uAdaptLod>=uMaxLod ? gl : blur(uLog,vUV,uAdaptLod).rg;
-  float Lp=max(x.y*s,1e-9), Ls=max(dot(x,SC)*s,0.);
   float LaP=(pow(10.,ll.r)+veil.y)*s, LaS=(pow(10.,ll.g)+max(dot(veil,SC),0.))*s;
   float m=mesM(LaP,LaS), LaM=lmes(m,max(LaP,1e-12),max(LaS,1e-12));
-  float gP=pow(10.,gl.r)*s, gS=pow(10.,gl.g)*s, LaG=lmes(mesM(gP,gS),gP,gS);
-  float mE=1.-(1.-m)*uRod, Lm=lmes(mE,Lp,Ls);
-  vec3 av=textureLod(uXYZ,vUV,uMaxLod).rgb; av.z*=uLens; vec2 wxy=D65+uFollow*(av.xy/(av.x+av.y+av.z)-D65);
+  float gP=pow(10.,gl.r)*s, gS=pow(10.,gl.g)*s, mG=mesM(gP,gS), LaG=lmes(mG,gP,gS);
+  float mE=1.-(1.-m)*uRod;
+  float u=cut(l10(max(LaM,1e-9))), ue=pow(u,mE)*pow(min(u,${f(K.ROD_MAX_CPD)}),1.-mE);
+  if(uAcuity>0.&&ue/3.<uPPD*.5){ // colour is seen at about a third of the sharpness of brightness: take colour from a softer copy
+    float lc=min(log2(max(${f(K.KSIG)}/(ue/3.)*uPPD*3.4641,1e-3)),uMaxLod);
+    if(lc>.3){ vec3 xb=blur(uXYZ,vUV,lc).rgb+veil; xb.z*=uLens; x=xb*(x.y/max(xb.y,1e-6)); } }
+  float Lp=max(x.y*s,1e-9), Ls=max(dot(x,SC)*s,0.), Lm=lmes(mE,Lp,Ls);
+  vec3 av=textureLod(uXYZ,vUV,uMaxLod).rgb; av.z*=uLens; vec2 wxy=D65+uFollow*mG*(av.xy/(av.x+av.y+av.z)-D65);
   vec3 white=vec3(wxy.x/wxy.y,1.,(1.-wxy.x-wxy.y)/wxy.y)*100.;
-  float Lw=5.*pow(LaG,1.-uLW)*pow(max(LaM,1e-9),uLW);
+  float tp=pow(10.,ltp(l10(max(gP,1e-9)))), ts=pow(10.,lts(l10(max(gS,1e-9))));
+  float fr=min(.2,.2*uDB/${f(10**1.255)}*LaG*(1./tp+clamp(1.-(l10(max(gS,1e-9))+2.)/3.,0.,1.)*uRod/ts)); // night is shown dark (ferwerda 1996)
+  float Lw=pow(LaG,1.-uLW)*pow(max(LaM,1e-9),uLW)/fr;
   vec3 rel=x*s*(Lm/Lp)/Lw*100.; vec3 r2=rel/max(rel.y/400.,1.);
   vec3 D; float fl,Aw; vc(white,max(LaM,1e-4),1.,D,fl,Aw);
   vec3 ra=comp(D*(M16*r2),fl);
@@ -107,7 +125,6 @@ void main(){
   vec2 xy=disp.xy/(disp.x+disp.y+disp.z+1e-12); xy=xy*mE+uTint*(1.-mE);
   float vx=Lm/uThr, Y=disp.y*vx*vx/(1.+vx*vx);
   vec3 outc= (Y>0.&&xy.y>1e-6) ? vec3(xy.x*Y/xy.y,Y,(1.-xy.x-xy.y)*Y/xy.y) : vec3(0.);
-  float u=cut(l10(max(LaM,1e-9))), ue=pow(u,mE)*pow(min(u,${f(K.ROD_MAX_CPD)}),1.-mE);
   float sig= ue>=uPPD*.5 ? 0. : ${f(K.KSIG)}/ue*uPPD;
   o=vec4(outc, uAcuity*max(0.,log2(max(sig*3.4641,1e-3)))); }`;
 const FS3 = `#version 300 es
@@ -126,8 +143,8 @@ void main(){
 const $ = id => document.getElementById(id);
 const canvas = $("c");
 const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false });
-const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, split: 0,
-                localAdapt: true, adaptDeg: 2.0, localWhite: 0.5, follow: 0.5, tint: [0.300, 0.315] };
+const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, smooth: true, split: 0,
+                localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0.5, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0 };
 let facing = "environment", wantCam = false, lock = null;
@@ -162,26 +179,36 @@ function fbo(ts) {
 function init() {
   if (!gl) throw new Error("this browser has no webgl2, which the eye model needs.");
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) throw new Error("this device can't run the eye model (no float render targets).");
-  P.a = prog(FS1); P.b = prog(FS2); P.c = prog(FS3);
+  P.z = prog(FS0); P.a = prog(FS1); P.b = prog(FS2); P.c = prog(FS3);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  T.src = tex(); ok = true;
+  T.src = tex(); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); ok = true;
 }
 function resize(w, h) {
   if (w === W && h === H) return;
-  for (const k of ["xyz", "log", "disp"]) if (T[k]) gl.deleteTexture(T[k]);
+  for (const k of ["xyz", "log", "disp", "acc0", "acc1"]) if (T[k]) gl.deleteTexture(T[k]);
   W = w; H = h; canvas.width = w; canvas.height = h;
   T.xyz = tex(w, h, gl.RGBA16F); T.log = tex(w, h, gl.RGBA16F); T.disp = tex(w, h, gl.RGBA16F);
   T.fa = fbo([T.xyz, T.log]); T.fb = fbo([T.disp]);
+  T.acc0 = tex(w, h, gl.RGBA16F); T.acc1 = tex(w, h, gl.RGBA16F); T.fz = [fbo([T.acc0]), fbo([T.acc1])]; T.ai = 0; T.fresh = true;
 }
 function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
 function render() {
   if (!ok || !src) return;
+  // [assumption] at night the camera is at full gain, so a pixel blown out in every channel is a light far
+  // brighter than recorded: up to 16x in the dark, 1x in a lit room. it gives the eye-glow light to scatter.
+  if (auto.on) state.boost = 1 + 15 * Math.max(0, Math.min(1, (1.5 - state.scene) / 2.5));
   const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
-  bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
   gl.viewport(0, 0, W, H);
+  // 0: in dim light, average the last few frames. the grain is the sensor's, not the scene's; the eye also
+  //    gathers light over a longer time in the dark. [assumption] about 4 frames below dusk, none in a lit room.
+  const a0 = (src !== video || T.fresh || !s.smooth) ? 1 : Math.max(0.25, Math.min(1, 0.25 + 0.5 * s.scene));
+  bind(4, T["acc" + T.ai]); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fz[T.ai ^ 1]); gl.useProgram(P.z.p);
+  gl.uniform1i(P.z.u.uSrc, 0); gl.uniform1i(P.z.u.uPrev, 4); gl.uniform1f(P.z.u.uA, a0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  T.ai ^= 1; T.fresh = false; bind(4, T["acc" + T.ai]); gl.generateMipmap(gl.TEXTURE_2D);
   // 1: camera pixels -> scene light (relative), cone + rod logs
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.useProgram(P.a.p);
-  gl.uniform1i(P.a.u.uSrc, 0); gl.uniform1f(P.a.u.uBoost, s.boost); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(P.a.u.uSrc, 4); gl.uniform1f(P.a.u.uBoost, s.boost); gl.drawArrays(gl.TRIANGLES, 0, 3);
   bind(1, T.xyz); gl.generateMipmap(gl.TEXTURE_2D); bind(2, T.log); gl.generateMipmap(gl.TEXTURE_2D);
   // 2: the eye
   const u = P.b.u, g = s.glare ? Eye.glare(ppd, W, H, s.age, s.iris, maxLod) : { W: [], Lod: [] };
@@ -192,7 +219,7 @@ function render() {
   gl.uniform1f(u.uLW, s.localWhite); gl.uniform1f(u.uFollow, s.follow); gl.uniform1f(u.uPPD, ppd); gl.uniform1f(u.uAcuity, s.acuity ? 1 : 0);
   gl.uniform2f(u.uTint, s.tint[0], s.tint[1]); gl.uniform1i(u.uNG, g.W.length);
   if (g.W.length) { gl.uniform1fv(u.uGW, new Float32Array(g.W)); gl.uniform1fv(u.uGL, new Float32Array(g.Lod)); }
-  gl.uniform1fv(u.uCut, new Float32Array(Eye.cutTable(s.age))); gl.uniform4fv(u.uDisp, Eye.display(L));
+  gl.uniform1fv(u.uCut, new Float32Array(Eye.cutTable(s.age))); const dsp = Eye.display(L), dw = dsp[3] / 0.2; gl.uniform4fv(u.uDisp, dsp); gl.uniform1f(u.uDB, 2 * Eye.W * 10 ** Eye.ltp(Math.log10(dw / 2)) / dw);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   bind(3, T.disp); gl.generateMipmap(gl.TEXTURE_2D);
   // 3: to the screen

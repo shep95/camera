@@ -87,7 +87,7 @@ def test_no_errors_and_camera_view_is_untouched(page):
 
 
 def test_full_effects_behave(page):
-    base = dict(age=30, fov=FOV, split=0, iris=0.5, boost=30, glare=True, acuity=True, localAdapt=True)
+    base = dict(age=30, fov=FOV, split=0, iris=0.5, boost=1, glare=True, acuity=True, localAdapt=True)
     day = _web(page, scene=3.0, mins=0, **base)
     night = _web(page, scene=-2.0, mins=40, **base)
     fresh = _web(page, scene=-2.0, mins=0, **base)
@@ -101,6 +101,7 @@ def test_full_effects_behave(page):
     assert sat(night) < 0.35 * sat(day)          # colour drains at night
     assert edge(soft) < 0.6 * edge(crisp)        # fine detail softens at night
     assert fresh.mean() < 0.5 * night.mean()     # straight out of a bright room you see far less
+    assert night.mean() < 0.6 * day.mean()       # night is shown dark, not re-brightened to mid-grey
     assert not page.errs, page.errs
 
 

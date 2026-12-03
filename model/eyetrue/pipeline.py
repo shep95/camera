@@ -28,6 +28,7 @@ from .retina.photoreceptors import scotopic_luminance
 from .retina.mesopic import adaptation_coefficient, _lmes
 from .adaptation.local import local_adaptation_luminance
 from .adaptation.dark import rod_readiness, visibility
+from .adaptation.brightness import display_fraction
 from .color.appearance import scene_to_display_xyz
 from .spatial.acuity import apply_acuity, cutoff_table
 from .sky.stars import limiting_magnitude
@@ -53,7 +54,7 @@ class Options:
     illuminant_follow: float = 0.5
     # [assumption] how local the brain's 'white' is (0 = one white for the frame, 1 = fully local).
     # icam06-style partial local adaptation; stops a bright moon from bleaching its surroundings.
-    local_white: float = 0.5
+    local_white: float = 0.3
     sky_luminance: float = None          # None -> 10th-percentile scene luminance
     global_adaptation: bool = False      # one adaptation level for the frame (used to test ports)
 
@@ -100,16 +101,19 @@ def render(xyz_abs, px_per_deg, observer=Observer(), display=Display(), opt=Opti
     L_mes = _lmes(m_eff, Lp, Ls)
 
     # 6 colour appearance: scene viewing conditions -> display viewing conditions
+    # how much of display white the adaptation level gets: 20% in daylight, less as light
+    # falls (ferwerda 1996 thresholds). white is mixed between frame-global and local.
+    gP = float(10 ** np.mean(np.log10(La_p))); gS = float(10 ** np.mean(np.log10(np.maximum(La_s, 1e-12))))
+    mG, La_glob = adaptation_coefficient(gP, gS); La_glob = float(La_glob)
+    f = float(display_fraction(gP, gS, La_glob, rod_readiness(observer.minutes_in_dark), display_white_cd=display.white_cd))
+    Lw = La_glob ** (1 - opt.local_white) * np.maximum(La_mes, 1e-9) ** opt.local_white / f
     d65 = np.array([0.3127, 0.3290])
     if opt.scene_white_xy is None:
         avg = xyz.reshape(-1, 3).mean(0)
-        white_xy = d65 + opt.illuminant_follow * (avg[:2] / avg.sum() - d65)
+        white_xy = d65 + opt.illuminant_follow * float(mG) * (avg[:2] / avg.sum() - d65)  # rods do not colour-adapt
     else:
         white_xy = np.asarray(opt.scene_white_xy)
     white = colour.xy_to_XYZ(white_xy) * 100.0
-    # white ~ 5x the adapting level (Yb = 20), mixed between frame-global and local
-    La_glob = float(np.exp(np.mean(np.log(La_mes))))
-    Lw = 5.0 * La_glob ** (1 - opt.local_white) * np.maximum(La_mes, 1e-9) ** opt.local_white
     xyz_m = xyz * (L_mes / Lp)[..., None]                    # mesopic luminance, cone chromaticity
     rel = xyz_m / Lw[..., None] * 100.0
     # very bright sources: cap at 4x white, keep chromaticity (cam16 inverse breaks far above white)
@@ -136,6 +140,7 @@ def render(xyz_abs, px_per_deg, observer=Observer(), display=Display(), opt=Opti
         pupil_mm=float(pupil_diameter_mm(float(np.exp(np.mean(np.log(La_p)))), observer.field_area_deg2,
                                          observer.age, observer.eyes)),
         median_m=float(np.median(m_eff)),
+        display_fraction=f,
         limiting_magnitude_sky=float(limiting_magnitude(sky_L, observer.observer_factor_F,
                                                               observer.minutes_in_dark)),
     )

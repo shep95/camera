@@ -10,7 +10,7 @@ a camera that shows the scene the way human eyes would have seen it, instead of 
 cd model
 pip install numpy scipy colour-science pillow pytest playwright
 python tools/build_web.py     # writes model/web/dist; copy its contents to the repo root
-python -m pytest -q tests     # 23 tests; the web tests need google chrome
+python -m pytest -q tests     # 24 tests; the web tests need google chrome
 ```
 
 what it does not do: it never adds detail. it only dims, greys, softens and glows what the camera recorded.

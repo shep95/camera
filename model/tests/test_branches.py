@@ -135,3 +135,15 @@ def test_pipeline_runs_and_orders_states():
     assert fresh.rgb.mean() < night.rgb.mean()      # just out of a bright room: you see less
     sat = lambda r: (r.rgb.max(-1) - r.rgb.min(-1)).mean()
     assert sat(night) < sat(day)                     # colour fades at night
+
+
+def test_brightness_night_is_shown_dark():
+    from eyetrue.adaptation.brightness import display_fraction, log_tp, log_ts
+    assert log_tp(2.0) == pytest.approx(0.745) and log_ts(-1.0) == pytest.approx(-1.395)   # ferwerda 1996 eq. 4, 5
+    Ls = np.array([1000, 100, 10, 1, 0.1, 0.01, 0.001])
+    f = display_fraction(Ls, Ls * 1.5, Ls)
+    assert f[0] == pytest.approx(0.2) and f[1] == pytest.approx(0.2)
+    assert np.all(np.diff(f) <= 1e-12) and 0.005 < f[4] < 0.05 and f[6] < 0.01
+    day = render(_scene(500), 4, Observer(minutes_in_dark=0), Display())
+    night = render(_scene(0.05), 4, Observer(minutes_in_dark=30), Display(20, "Dark"))
+    assert night.rgb.mean() < 0.6 * day.rgb.mean()
