@@ -35,6 +35,7 @@ def site():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), S)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with pw.sync_playwright() as p:
+        global _PW; _PW = p
         b = p.chromium.launch(channel="chrome", args=ARGS)
         yield b, f"http://127.0.0.1:{srv.server_address[1]}/"
         b.close()
@@ -160,3 +161,54 @@ def test_clean_light_uses_the_cameras_full_size_photo(site):
     px = np.asarray(im.convert("RGB")).astype(float)
     assert px[600, 800, 0] > px[600, 800, 2] + 8 and abs(px[2000, 2500, 0] - px[2000, 2500, 2]) < 12     # red patch red, grey stays grey
     assert not pg.errs, pg.errs
+
+
+def test_one_odd_light_reading_cannot_flip_the_picture(site):
+    """the 'glitching between looks' report: a single bad reading (a hand moving through the frame makes it
+    look grainier, so darker) used to be believed at once. now a big change must hold for three readings."""
+    pg = _open(site, viewport={"width": 900, "height": 600})
+    r = pg.evaluate("""() => { LN.state.freeze = true; const a = LN.auto, o = a.obs; let t = 1000;
+        const feed = (sig, y, n) => { for (let i = 0; i < n; i++) { o.sigma = sig; a.y = y; a.yAtt = y; a.ySm = y; t += 400; LN.meter(t); } return LN.state.scene; };
+        const settled = feed(1.0, 0.18, 30);            // steady lit room
+        const afterOdd = feed(6.0, 0.18, 1);            // one reading that says 'much darker'
+        const back = feed(1.0, 0.18, 2);
+        const afterReal = feed(6.0, 0.18, 12);          // the light really did drop, and stayed down
+        return { settled, afterOdd, back, afterReal }; }""")
+    assert abs(r["afterOdd"] - r["settled"]) < 0.25, r           # one odd reading barely moves it
+    assert abs(r["back"] - r["settled"]) < 0.25, r
+    assert r["afterReal"] < r["settled"] - 1.0, r                 # a real, lasting change is followed
+
+
+def test_grain_settles_everywhere_on_a_shaky_night_feed(site):
+    """the 'fizzing particles' report: grain is stronger in bright and blue areas than in the middle of the frame.
+    measuring it in one spot left those areas never settling. feed: brightness-dependent grain, noisy blue, hand shake."""
+    from scipy.ndimage import gaussian_filter as _g
+    W, H = 640, 360; yy, xx = np.mgrid[:H, :W]; base = np.zeros((H, W, 3))
+    base[...] = np.stack([40 + 20 * yy / H, 46 + 20 * yy / H, 52 + 26 * yy / H], -1)
+    base[yy > 150 + 10 * np.sin(xx / 70.0)] = (60, 70, 200); base[yy > 210] = (110, 120, 235)
+    base[(yy > 170) & (yy < 215) & (xx > 300) & (xx < 520)] = (250, 250, 250)          # blown-out chair in the middle
+    base = np.stack([_g(base[..., c], 0.8) for c in range(3)], -1); rng = np.random.default_rng(2)
+    path = os.path.join(DIST, "..", "shaky.y4m")
+    with open(path, "wb") as f:
+        f.write(b"YUV4MPEG2 W%d H%d F30:1 Ip A1:1 C420jpeg\n" % (W, H)); sx = sy = 0.0
+        for i in range(120):
+            sx = 0.8 * sx + rng.normal(0, 1.0); sy = 0.8 * sy + rng.normal(0, 0.7)
+            fr = np.roll(np.roll(base, int(round(sx)), 1), int(round(sy)), 0)
+            rgb = np.clip(fr + rng.normal(0, 1, (H, W, 3)) * np.sqrt(9 + 0.55 * fr) * np.array([1.0, 0.9, 1.7]), 0, 255)
+            r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+            y = 0.299 * r + 0.587 * g + 0.114 * b; u = -0.1687 * r - 0.3313 * g + 0.5 * b + 128; v = 0.5 * r - 0.4187 * g - 0.0813 * b + 128
+            f.write(b"FRAME\n" + b"".join(np.clip(p, 0, 255).astype(np.uint8).tobytes() for p in (y, u[::2, ::2], v[::2, ::2])))
+    _, url = site
+    if True:
+        b2 = _PW.chromium.launch(channel="chrome", args=ARGS + ["--use-file-for-fake-video-capture=" + os.path.abspath(path)])
+        pg = b2.new_page(viewport={"width": 900, "height": 600}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(url, timeout=60000); pg.wait_for_function("() => document.getElementById('app').classList.contains('has')", timeout=60000)
+        pg.wait_for_timeout(22000)
+        pg.evaluate("() => { LN.state.freeze = true; LN.state.split = -2; LN.render(); }")
+        n = _pixels(pg)[..., 0] / 255 * 32
+        sig = pg.evaluate("() => LN.auto.obs.sigB")
+        b2.close()
+    os.remove(path)
+    table = n[220:340, 80:600]
+    assert (table < 4).mean() < 0.05, ((table < 4).mean(), table.mean(), sig)      # was 99.5% never settling
+    assert max(sig) > 6 and not errs, (sig, errs)                                  # the stronger grain was actually measured

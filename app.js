@@ -1,5 +1,5 @@
 "use strict";
-const K = {"version":"0.7.1","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
+const K = {"version":"0.7.2","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
 
 /* ---------- eye model, javascript side (mirrors the python reference) ---------- */
 const Eye = {
@@ -45,16 +45,18 @@ const v3 = a => `vec3(${a.map(f).join(",")})`;
 const VS = `#version 300 es
 out vec2 vUV; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
 const FS0 = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uSrc,uPrev; uniform float uNmax,uSig,uReset; uniform vec2 uShift; in vec2 vUV; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc,uPrev; uniform float uNmax,uReset; uniform float uSigB[4]; uniform vec2 uShift; in vec2 vUV; out vec4 o;
 vec3 dec(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045,c)); }
 vec3 enc(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,0.),vec3(1./2.4))-.055, step(.0031308,c)); }
 float mx3(vec3 v){ return max(abs(v.r),max(abs(v.g),abs(v.b))); }
 void main(){ // reconstruction: scene estimate from many frames (rgb = running mean, a = frames gathered)
   vec3 cs=texture(uSrc,vUV).rgb, c=dec(cs); vec2 pu=vUV+uShift;                    // falcon: where this point was last frame
   if(uReset>.5||uNmax<=1.||any(lessThan(pu,vec2(0.)))||any(greaterThan(pu,vec2(1.)))){ o=vec4(c,1.); return; }
-  vec4 P=textureLod(uPrev,pu,0.); float n=max(P.a,1.), s1=uSig*sqrt(1.+1./n);
-  float r=mx3(cs-enc(P.rgb)), rp=mx3(textureLod(uSrc,vUV,2.).rgb-enc(textureLod(uPrev,pu,2.).rgb));  // verification: residual vs the estimate
-  float ev=max(smoothstep(3.5,5.,r/s1), smoothstep(3.,5.,rp/(s1*.25+.003)));     // dragonfly: change beyond the noise = real event
+  vec4 P=textureLod(uPrev,pu,0.); float n=max(P.a,1.); vec3 pe=enc(P.rgb);
+  float lv=clamp(dot(pe,vec3(.2126,.7152,.0722))*4.-.5,0.,3.); int li=int(min(floor(lv),2.));     // owl §03a: grain grows with brightness
+  float s1=mix(uSigB[li],uSigB[li+1],lv-float(li))*sqrt(1.+1./n);
+  float r=mx3(cs-pe), rp=mx3(textureLod(uSrc,vUV,2.).rgb-enc(textureLod(uPrev,pu,2.).rgb));  // verification: residual vs the estimate
+  float ev=max(smoothstep(3.6,4.8,r/s1), smoothstep(3.,5.,rp/(s1*.5+.003)));  // camera grain is smeared over neighbours, so the pooled test is looser     // dragonfly: change beyond the noise = real event
   float nn=mix(min(n+1.,uNmax),1.,ev);
   o=vec4(P.rgb+(c-P.rgb)/nn, nn); }`;                                              // owl: running mean, noise falls as 1/sqrt(n)
 const FS1 = `#version 300 es
@@ -137,17 +139,19 @@ void main(){
   float sig= ue>=uPPD*.5 ? 0. : ${f(K.KSIG)}/ue*uPPD;
   o=vec4(outc, uAcuity*max(0.,log2(max(sig*3.4641,1e-3)))); }`;
 const FS3 = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uDispT,uSrc,uAcc; uniform vec2 uRes; uniform float uSplit; in vec2 vUV; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uDispT,uSrc,uAcc; uniform vec2 uRes; uniform float uSplit,uMirror; in vec2 vUV; out vec4 o;
 vec3 enc(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(.0031308,c)); }
 void main(){
+  if(uSplit<-1.5){ o=vec4(vec3(textureLod(uAcc,vUV,0.).a/32.),1.); return; }   // test view: how many frames each pixel has gathered
   if(uSplit<0.){ o=vec4(enc(clamp(textureLod(uAcc,vUV,0.).rgb,0.,1.)),1.); return; }   // test view: the reconstructed scene, before the eye model
-  if(vUV.x<uSplit){ o=vec4(texture(uSrc,vUV).rgb,1.); }
+  float sx=uMirror>.5 ? 1.-vUV.x : vUV.x;
+  if(sx<uSplit){ o=vec4(texture(uSrc,vUV).rgb,1.); }
   else { float lod=textureLod(uDispT,vUV,0.).a; vec3 x;
     if(lod<.01) x=textureLod(uDispT,vUV,0.).rgb;
     else { vec2 px=exp2(lod)/uRes*.75; x=vec3(0.); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) x+=textureLod(uDispT,vUV+vec2(float(i),float(j))*px,lod).rgb; x/=9.; }
     x/=100.; vec3 l=vec3(dot(x,${v3(K.xyz2rgb[0])}),dot(x,${v3(K.xyz2rgb[1])}),dot(x,${v3(K.xyz2rgb[2])}));
     o=vec4(enc(clamp(l,0.,1.)),1.); }
-  if(uSplit>0.&&uSplit<1.&&abs(vUV.x-uSplit)*uRes.x<1.) o=vec4(vec3(.85),1.); }`;
+  if(uSplit>0.&&uSplit<1.&&abs(sx-uSplit)*uRes.x<1.) o=vec4(vec3(.85),1.); }`;
 
 /* ---------- renderer ---------- */
 const $ = id => document.getElementById(id);
@@ -157,7 +161,7 @@ const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, 
                 localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
-  obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
+  obs: { sigma: 1.2, sigB: [1.2, 1.2, 1.2, 1.2], seen: [0, 0, 0, 0], nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 }, jump: 0 };
 let frameNew = false;
 let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0, paced = 0, burst = null, lastSave = null;
 const VERSION = K.version;
@@ -219,7 +223,7 @@ function render(force) {
     // 0: reconstruct the scene from many frames before the eye looks at it (aureon: owl, falcon, dragonfly, verification)
     const live = src === video && s.smooth && !T.fresh, o = auto.obs;
     bind(4, T["acc" + T.ai]); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fz[T.ai ^ 1]); gl.useProgram(P.z.p);
-    gl.uniform1i(P.z.u.uSrc, 0); gl.uniform1i(P.z.u.uPrev, 4); gl.uniform1f(P.z.u.uNmax, live ? o.nmax : 1); gl.uniform1f(P.z.u.uSig, Math.max(o.sigma, 0.6) / 255);
+    gl.uniform1i(P.z.u.uSrc, 0); gl.uniform1i(P.z.u.uPrev, 4); gl.uniform1f(P.z.u.uNmax, live ? o.nmax : 1); gl.uniform1fv(P.z.u.uSigB, o.sigB.map(v => Math.max(v, 0.6) / 255));
     gl.uniform1f(P.z.u.uReset, live && !o.reset ? 0 : 1); gl.uniform2f(P.z.u.uShift, -o.sx / W, o.sy / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
     T.ai ^= 1; T.fresh = false; frameNew = false; bind(4, T["acc" + T.ai]); gl.generateMipmap(gl.TEXTURE_2D);
   }
@@ -241,7 +245,7 @@ function render(force) {
   bind(3, T.disp); gl.generateMipmap(gl.TEXTURE_2D);
   // 3: to the screen
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(P.c.p);
-  gl.uniform1i(P.c.u.uDispT, 3); gl.uniform1i(P.c.u.uSrc, 0); gl.uniform1i(P.c.u.uAcc, 4); gl.uniform2f(P.c.u.uRes, W, H); gl.uniform1f(P.c.u.uSplit, s.split);
+  gl.uniform1i(P.c.u.uDispT, 3); gl.uniform1i(P.c.u.uSrc, 0); gl.uniform1i(P.c.u.uAcc, 4); gl.uniform2f(P.c.u.uRes, W, H); gl.uniform1f(P.c.u.uSplit, s.split); gl.uniform1f(P.c.u.uMirror, $("app").classList.contains("mirror") ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
@@ -269,16 +273,18 @@ function loop(now) {
    06 adapt        frames to gather from measured noise; kalman light observe()/meter(): adaptive_observation_engine
    not active (no sensor for them on one rgb camera): mantis_engine, thermal_engine, spatial_engine, eagle optics. */
 const GW = 96, GH = 54;
-const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = GW; m2.canvas.height = GH + 64;
+const PN = 32, PX = 5, PY = 3, PC = PX * PY;   // 15 small full-size samples spread over the picture, to measure grain where it is
+const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = Math.max(GW, PX * PN); m2.canvas.height = GH + PY * PN;
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 function observe() {
   const t0 = performance.now();
   const ew = video.videoWidth, eh = video.videoHeight, o = auto.obs;
-  m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH); m2.drawImage(video, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, GH, 64, 64);
-  const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, 64, 64).data;
-  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH), patch = auto.bufP = auto.bufP || new Float32Array(4096); let ysum = 0;
+  m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH);
+  for (let j = 0; j < PY; j++) for (let i = 0; i < PX; i++) m2.drawImage(video, Math.round((i + 0.5) / PX * ew - PN / 2), Math.round((j + 0.5) / PY * eh - PN / 2), PN, PN, i * PN, GH + j * PN, PN, PN);
+  const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, PX * PN, PY * PN).data;
+  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH), patch = auto.bufP = auto.bufP || new Uint8ClampedArray(b.length); let ysum = 0;
   for (let i = 0; i < g.length; i++) { g[i] = 0.2126 * a[i * 4] + 0.7152 * a[i * 4 + 1] + 0.0722 * a[i * 4 + 2]; ysum += lin(g[i]); }
-  for (let i = 0; i < 4096; i++) patch[i] = b[i * 4 + 1];
+  patch.set(b);
   auto.y = ysum / g.length; o.reset = true;
   if (auto.g) {
     const p = auto.g; let sxx = 0, sxy = 0, syy = 0, sxt = 0, syt = 0;
@@ -288,12 +294,23 @@ function observe() {
     }
     const det = sxx * syy - sxy * sxy; let u = 0, v = 0;
     if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
-    o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 1.5;                    // too fast to align: start over
+    o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 5;                      // only a real swing of the camera starts over; small shakes are left to the per-pixel test
     const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
-    const d = auto.bufD = auto.bufD || new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
-    d.sort(); const sig = 1.4826 * d[2048] / Math.SQRT2;                  // owl: per-frame noise from the median frame-to-frame change
-    o.sigma += (Math.max(sig, 0.3) - o.sigma) * 0.2;
-    o.nmax = Math.max(1, Math.min(32, Math.ceil(o.sigma * o.sigma)));     // adaptive observation: gather frames until grain is under 1/255
+    // owl: grain per brightness level. in each sample the middle value of the frame-to-frame change (largest of r,g,b) gives the
+    // grain; the calmest sample in each brightness band wins (movement only ever makes a sample look grainier, never calmer).
+    const d = auto.bufD = auto.bufD || new Float32Array(PN * PN), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9];
+    for (let pj = 0; pj < PY; pj++) for (let pi = 0; pi < PX; pi++) {
+      let k = 0, lev = 0;
+      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((pj * PN + y) * PX * PN + pi * PN + x) * 4;
+        d[k++] = Math.max(Math.abs(b[i] - q[i]), Math.abs(b[i + 1] - q[i + 1]), Math.abs(b[i + 2] - q[i + 2])); lev += 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; }
+      lev /= PN * PN * 255; d.sort(); const sg = d[PN * PN >> 1] / (1.21 * Math.SQRT2);
+      if (lev > 0.97 || (sg === 0 && lev > 0.9)) continue;                      // blown out: no grain to read there
+      const bin = Math.min(3, Math.floor(lev * 4)); if (sg < best[bin]) best[bin] = sg;
+    }
+    for (let i = 0; i < 4; i++) if (best[i] < 1e9) { const v = Math.max(best[i], 0.3); o.sigB[i] += (v - o.sigB[i]) * (o.seen[i] ? (v < o.sigB[i] ? 0.5 : 0.04) : 1); o.seen[i] = 1; }
+    for (let i = 0; i < 4; i++) if (!o.seen[i]) { let j = 1; while (j < 4 && !(o.seen[i - j] || o.seen[i + j])) j++; o.sigB[i] = o.seen[i - j] ? o.sigB[i - j] : o.seen[i + j] ? o.sigB[i + j] : o.sigB[i]; }
+    const sorted = o.sigB.filter((_, i) => o.seen[i]).sort((x, y) => x - y); o.sigma = sorted.length ? sorted[sorted.length >> 1] : o.sigma;
+    o.nmax = Math.max(1, Math.min(32, Math.ceil(Math.max(...o.sigB) ** 2)));     // adaptive observation: gather frames until grain is under 1/255
     // chameleon: attention per region from movement, detail (entropy) and centre; softmax
     const RX = 6, RY = 4, S = [], Yr = []; let mMax = 1e-6, hMax = 1e-6;
     for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++) {
@@ -304,24 +321,29 @@ function observe() {
       S.push([m / n, H0, t]); Yr.push(yl / n); mMax = Math.max(mMax, m / n); hMax = Math.max(hMax, H0);
     }
     let z = 0; const e = S.map(q => { const w = Math.exp((q[0] / mMax + q[1] / hMax + q[2]) / 0.5); z += w; return w; });
-    auto.yAtt = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0);
+    const ya = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0); auto.yAtt = auto.yAtt == null ? ya : auto.yAtt + (ya - auto.yAtt) * 0.05;   // attention moves slowly, so the light reading can't twitch
   } else { o.sx = o.sy = o.rx = o.ry = 0; }
   auto.bufG = auto.g; auto.bufP = auto.prev; auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;  // swap buffers, no new memory per frame
 }
 function meter(now) {
   const set = track && track.getSettings ? track.getSettings() : {}, o = auto.obs;
-  const y = auto.yAtt == null ? auto.y : 0.5 * auto.y + 0.5 * auto.yAtt;   // [assumption] half whole frame, half where attention goes
+  const y = auto.yAtt == null ? auto.y : 0.75 * auto.y + 0.25 * auto.yAtt;   // [assumption] mostly the whole frame, a quarter where attention goes
+  auto.ySm = auto.ySm == null ? y : auto.ySm + (y - auto.ySm) * 0.3;
   let L;
   if (set.exposureTime && set.iso) { L = lightFromExposure(set.exposureTime / 10000, 1.8, set.iso); auto.how = "camera exposure"; } // [assumption] f/1.8
   else { // [assumption] no exposure data: a well-exposed, clean frame is read as a lit room (50 cd/m2);
          // a frame the camera couldn't brighten, or a grainy one (high gain), is read as darker.
-    L = 50 * Math.min(1, y / 0.18) * Math.min(1, (1.0 / Math.max(o.sigma, 0.3)) ** 2); auto.how = "the picture itself (rough)";
+    L = 50 * Math.min(1, auto.ySm / 0.18) * Math.min(1, (1.0 / Math.max(o.sigma, 0.3)) ** 2); auto.how = "the picture itself (rough)";
   }
   const zk = Math.max(-3, Math.min(4, Math.log10(Math.max(L, 1e-4))));
-  auto.kP += 0.05 * 0.05; if (Math.abs(zk - state.scene) > 1) auto.kP += 1;  // falcon: kalman filter on the light level (jump -> trust the new reading)
-  const K = auto.kP / (auto.kP + 0.3 * 0.3); state.scene += K * (zk - state.scene); auto.kP *= 1 - K;
+  // falcon: kalman filter on the light level. a big change is only believed after it has held for three readings
+  // (about a second), so one odd reading can't flip the whole picture to a different look and back.
+  auto.jump = Math.abs(zk - state.scene) > 0.8 ? auto.jump + 1 : 0;
+  auto.kP += 0.03 * 0.03; if (auto.jump >= 3) { auto.kP += 1; auto.jump = 0; }
+  const K = auto.kP / (auto.kP + 0.5 * 0.5); state.scene += K * (zk - state.scene); auto.kP *= 1 - K;
   const dt = auto.lastT ? Math.min(5, (now - auto.lastT) / 1000) : 0; auto.lastT = now; // your eyes' clock
-  if (10 ** state.scene >= 30) state.mins *= Math.exp(-dt / 5); else state.mins = Math.min(40, state.mins + dt / 60);
+  const Lc = 10 ** state.scene; auto.bright = Lc >= 50 ? true : Lc < 20 ? false : !!auto.bright;      // two thresholds, so it can't flicker at the edge
+  if (auto.bright) state.mins *= Math.exp(-dt / 5); else state.mins = Math.min(40, state.mins + dt / 60);
   ui();
 }
 function frameStats(el, ew, eh) { // photos: mean brightness of the whole picture
@@ -355,7 +377,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.jump = 0; auto.ySm = null; auto.obs.seen = [0, 0, 0, 0]; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -460,7 +482,7 @@ function ui() {
 // drag the line in side by side (#39)
 let drag = false;
 const dragTo = e => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), iw = W * k, x0 = r.left + (r.width - iw) / 2;
-  let f = (e.clientX - x0) / iw; if ($("app").classList.contains("mirror")) f = 1 - f; state.split = Math.max(0.02, Math.min(0.98, f)); ui(); };
+  let f = (e.clientX - x0) / iw; state.split = Math.max(0.02, Math.min(0.98, f)); ui(); };
 canvas.addEventListener("pointerdown", e => { if (state.split > 0 && state.split < 1) { drag = true; canvas.setPointerCapture(e.pointerId); dragTo(e); } });
 canvas.addEventListener("pointermove", e => { if (drag) dragTo(e); });
 canvas.addEventListener("pointerup", () => { drag = false; }); canvas.addEventListener("pointercancel", () => { drag = false; });
@@ -485,7 +507,7 @@ $("save").addEventListener("click", () => save());
 try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
 $("mark").title = "version " + VERSION;
-if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl, get cap() { return cap; }, set cap(v) { cap = v; }, get lastSave() { return lastSave; } };   // test handle: local only, never on the live site
+if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl, meter, get cap() { return cap; }, set cap(v) { cap = v; }, get lastSave() { return lastSave; } };   // test handle: local only, never on the live site
 if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
 else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);
