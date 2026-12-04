@@ -39,9 +39,25 @@ def ssim(a,b):
 def de2000(a,b):
     lab=lambda x: colour.XYZ_to_Lab(colour.sRGB_to_XYZ(np.clip(x[::4,::4]/255,0,1)))
     return float(np.mean(colour.delta_E(lab(a),lab(b),method='CIE 2000')))
+def mtf50(img, x0=200, x1=440, y0=40, y1=200):
+    # slanted-edge method: project pixels onto the edge normal (4x oversampled), differentiate, fourier transform
+    g = img[y0:y1, x0:x1].mean(-1); ys, xs = np.mgrid[y0:y1, x0:x1]
+    d = (xs - EDGE_X0) - (ys - EDGE_Y0) * EDGE_SLOPE                      # signed distance along x from the edge
+    keep = np.abs(d) < 24; b = np.round((d[keep] + 24) * 4).astype(int)
+    esf = np.bincount(b, g[keep], 193)[:192] / np.maximum(np.bincount(b, None, 193)[:192], 1)
+    lsf = np.diff(esf) * np.hanning(191); m = np.abs(np.fft.rfft(lsf, 2048)); m /= m[0]
+    f = np.fft.rfftfreq(2048, 0.25); i = int(np.argmax(m < 0.5))
+    return float(f[i - 1] + (0.5 - m[i - 1]) * (f[i] - f[i - 1]) / (m[i] - m[i - 1])) if i > 0 else float('nan')
+EDGE_X0, EDGE_Y0, EDGE_SLOPE = 320.0, 120.0, 0.09
+scene = base
+edge = np.full((H, W, 3), 40.0); edge[(xx - EDGE_X0) - (yy - EDGE_Y0) * EDGE_SLOPE > 0] = 200.0
+edge = np.stack([_g(edge[..., c], 0.6) for c in range(3)], -1)
 out={}
 with sync_playwright() as p:
-    for name,pan,sig,mover in (("static, heavy grain",0,12,False),("static, light grain",0,2.5,False),("slow pan 0.5 px/frame",0.5,12,False),("moving object",0,12,True)):
+    for name,pan,sig,mover in (("slanted edge, heavy grain (sharpness)",0,12,"edge"),("static, heavy grain",0,12,False),("static, light grain",0,2.5,False),("slow pan 0.5 px/frame",0.5,12,False),("moving object",0,12,True)):
+        base = edge if mover == 'edge' else scene
+        if mover == 'edge': mover = False; is_edge = True
+        else: is_edge = False
         y4m('/tmp/b.y4m',pan,sig,mover)
         b=p.chromium.launch(channel="chrome",args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--use-file-for-fake-video-capture=/tmp/b.y4m"])
         pg=b.new_page(viewport={"width":900,"height":600}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
@@ -60,6 +76,7 @@ with sync_playwright() as p:
         res=dict(sigma=round(o['sigma'],2),frames=o['nmax'],psnr_camera=round(psnr(cam,t),2),psnr_recon=round(psnr(rec,t),2),
                  snr_gain=round(float(np.sqrt(np.mean((cam-t)**2)/np.mean((rec-t)**2))),2),ssim_camera=round(ssim(cam,t),3),ssim_recon=round(ssim(rec,t),3),
                  dE00_camera=round(de2000(cam,t),2),dE00_recon=round(de2000(rec,t),2),measure_ms=round(ms,2))
+        if is_edge: res.update(mtf50_truth=round(mtf50(t),3), mtf50_camera=round(mtf50(cam),3), mtf50_recon=round(mtf50(rec),3))
         if pan: res['flow_endpoint_error_px']=round(float(np.hypot(o['u']*W/96-pan,o['v']*H/54)),3)
         if mover:
             m=(np.abs(t-base).max(-1)>50)|(np.abs(np.roll(t,-12,axis=1)-np.roll(base,-12,axis=1)).max(-1)>50)

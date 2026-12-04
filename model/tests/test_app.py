@@ -131,3 +131,32 @@ def test_no_bright_halo_along_a_strong_edge(site):
     out = _pixels(pg).mean(-1)
     near, far = out[132:140].mean(), out[200:240].mean()                           # dark side: next to the edge vs well away
     assert abs(near - far) / max(far, 1) < 0.25, (near, far)
+
+
+def test_slow_device_gets_a_smaller_live_picture_but_a_full_size_photo(site):
+    # software graphics here is far slower than any phone, so this page IS the slow device
+    pg = _open(site, viewport={"width": 900, "height": 600})
+    pg.wait_for_function("() => LN.cap < 1920", timeout=150000)
+    pg.wait_for_function("() => document.getElementById('c').width <= 1280", timeout=60000)
+    live = pg.evaluate("() => [document.getElementById('c').width, LN.cap]")
+    assert live[0] <= 1280, live
+    pg.evaluate("() => LN.save()")                                  # dim/grainy path: burst at the camera's full video size
+    pg.wait_for_function("() => LN.lastSave && LN.lastSave.how", timeout=150000)
+    ls = pg.evaluate("() => LN.lastSave")
+    assert ls["how"] == "burst" and ls["w"] > live[0], (ls, live)
+    assert not pg.errs, pg.errs
+
+
+def test_clean_light_uses_the_cameras_full_size_photo(site):
+    pg = _open(site, viewport={"width": 900, "height": 600})
+    pg.evaluate("""async () => { const c = document.createElement('canvas'); c.width = 3264; c.height = 2448;
+        const x = c.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, 3264, 2448); x.fillStyle = '#c33'; x.fillRect(400, 300, 900, 700);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); ImageCapture.prototype.takePhoto = () => Promise.resolve(blob); }""")
+    with pg.expect_download(timeout=150000) as d:
+        pg.evaluate("() => { LN.save(true); }")
+    im = Image.open(d.value.path())
+    ls = pg.evaluate("() => LN.lastSave")
+    assert ls["how"] == "photo" and im.size == (3264, 2448), (ls, im.size)
+    px = np.asarray(im.convert("RGB")).astype(float)
+    assert px[600, 800, 0] > px[600, 800, 2] + 8 and abs(px[2000, 2500, 0] - px[2000, 2500, 2]) < 12     # red patch red, grey stays grey
+    assert not pg.errs, pg.errs

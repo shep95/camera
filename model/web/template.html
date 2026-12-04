@@ -248,7 +248,7 @@ let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = f
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
   obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
 let frameNew = false;
-let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0;
+let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0, paced = 0, burst = null, lastSave = null;
 const VERSION = K.version;
 
 function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
@@ -296,14 +296,14 @@ function resize(w, h) {
   T.acc0 = tex(w, h, gl.RGBA16F); T.acc1 = tex(w, h, gl.RGBA16F); T.fz = [fbo([T.acc0]), fbo([T.acc1])]; T.ai = 0; T.fresh = true;
 }
 function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
-function render() {
+function render(force) {
   if (!ok || !src) return;
   // [assumption] at night the camera is at full gain, so a pixel blown out in every channel is a light far
   // brighter than recorded: up to 16x in the dark, 1x in a lit room. it gives the eye-glow light to scatter.
   if (auto.on) state.boost = 1 + 15 * Math.max(0, Math.min(1, (1.5 - state.scene) / 2.5));
   const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
   gl.viewport(0, 0, W, H);
-  if ((T.fresh || frameNew) && !s.freeze) {
+  if (force || ((T.fresh || frameNew) && !s.freeze)) {
     bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
     // 0: reconstruct the scene from many frames before the eye looks at it (aureon: owl, falcon, dragonfly, verification)
     const live = src === video && s.smooth && !T.fresh, o = auto.obs;
@@ -336,11 +336,12 @@ function render() {
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
 function loop(now) {
   if (video && video.readyState >= 2) {
-    const [w, h] = fit(video.videoWidth, video.videoHeight, cap);
+    const [w, h] = fit(video.videoWidth, video.videoHeight, burst ? 4096 : cap);
     if (w > 2) {
       resize(w, h); src = video;
       if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
-        if (lastR) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        if (lastR && !burst && ++paced > 10) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        if (burst && --burst.left <= 0) { const b = burst; burst = null; dirty = false; render(); b.done(); }   // burst gathered at full size: hand over
         lastR = now; dirty = true; }
     }
   }
@@ -443,7 +444,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { $("app").classList.remove("mirror"); lastR = 0; if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -494,23 +495,29 @@ function exifBlock(desc) { // a small record written into the saved jpeg: when, 
 }
 function record() { const s = state; return `eye-model view. light read as ${lightWord(s.scene)} (${(10 ** s.scene).toPrecision(2)} cd/m2, from ${auto.how || "unknown"}); ` +
   `${Math.round(s.mins)} min in the dark; ${video && auto.obs.nmax > 1 ? auto.obs.nmax + " frames averaged" : "single frame"}; observer age ${s.age}; nothing generated or added.`; }
-async function save() {
-  if (!src || !ok) return;
-  $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
-  const keep = state.split, live = src === video; let still = null;
-  // bright, clean scene: ask the camera for its full-size photo. dim, grainy scene: the averaged live picture is the better one.
-  if (live && auto.obs.nmax <= 2 && window.ImageCapture && track) {
+async function save(clean) {
+  if (!src || !ok || saving) return;
+  saving = true; $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
+  const keep = state.split, live = src === video; let still = null, how = "frame";
+  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
+  // bright, clean scene: ask the camera for its full-size photo.
+  if (live && (clean === true || auto.obs.nmax <= 2) && window.ImageCapture && track) {
     try { const shot = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(no, 1500))]);   // never let a slow camera hold the shutter
       const bmp = await createImageBitmap(shot); if (bmp.width * bmp.height > W * H * 1.2) still = bmp; } catch (e) {}
   }
-  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
   if (still) {
     const [w, h] = fit(still.width, still.height, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(still, 0, 0, w, h);
-    const hold = src; src = cv; resize(w, h); T.fresh = true; render(); src = hold;
+    const hold = src; src = cv; resize(w, h); T.fresh = true; render(true); src = hold; how = "photo";
+  } else if (live && video && Math.max(video.videoWidth, video.videoHeight) > Math.max(W, H) * 1.1) {
+    // dim, grainy scene on a phone that runs the live view small: gather a short burst at the camera's full
+    // video size, averaged the same way, so the photo is not stuck at the small live size.
+    await new Promise(done => { burst = { left: Math.max(2, Math.min(8, auto.obs.nmax)) + 1, done }; T.fresh = true; setTimeout(() => { if (burst) { burst = null; done(); } }, 4000); });
+    how = "burst";
   } else render();
+  lastSave = { how, w: canvas.width, h: canvas.height };
   const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.95));
-  state.split = keep; dirty = true; if (still) T.fresh = true;   // back to the live picture on the next frame
+  state.split = keep; dirty = true; if (still) T.fresh = true; saving = false;   // back to the live picture on the next frame
   if (!blob) return;
   const d = new Date(), p = n => String(n).padStart(2, "0");
   const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
@@ -523,7 +530,7 @@ async function save() {
 
 /* ---------- the only controls: which view, and save ---------- */
 function lightWord(v) { return v < -2 ? "starlight" : v < -0.7 ? "moonlight" : v < 0.7 ? "dusk" : v < 2.4 ? "a lit room" : v < 3.3 ? "an overcast day" : "sunlight"; }
-let lastRead = "";
+let lastRead = "", saving = false;
 function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
@@ -562,12 +569,12 @@ $("file").addEventListener("change", async e => {
   const meta = exif(await fl.slice(0, 262144).arrayBuffer()), u = URL.createObjectURL(fl);
   loadImage(u, meta).catch(() => {}).finally(() => URL.revokeObjectURL(u));
 });
-$("save").addEventListener("click", save);
+$("save").addEventListener("click", () => save());
 
 try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
 $("mark").title = "version " + VERSION;
-if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl };   // test handle: local only, never on the live site
+if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl, get cap() { return cap; }, set cap(v) { cap = v; }, get lastSave() { return lastSave; } };   // test handle: local only, never on the live site
 if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
 else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);

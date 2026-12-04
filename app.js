@@ -1,5 +1,5 @@
 "use strict";
-const K = {"version":"0.7.0","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
+const K = {"version":"0.7.1","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
 
 /* ---------- eye model, javascript side (mirrors the python reference) ---------- */
 const Eye = {
@@ -159,7 +159,7 @@ let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = f
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
   obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
 let frameNew = false;
-let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0;
+let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0, paced = 0, burst = null, lastSave = null;
 const VERSION = K.version;
 
 function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
@@ -207,14 +207,14 @@ function resize(w, h) {
   T.acc0 = tex(w, h, gl.RGBA16F); T.acc1 = tex(w, h, gl.RGBA16F); T.fz = [fbo([T.acc0]), fbo([T.acc1])]; T.ai = 0; T.fresh = true;
 }
 function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
-function render() {
+function render(force) {
   if (!ok || !src) return;
   // [assumption] at night the camera is at full gain, so a pixel blown out in every channel is a light far
   // brighter than recorded: up to 16x in the dark, 1x in a lit room. it gives the eye-glow light to scatter.
   if (auto.on) state.boost = 1 + 15 * Math.max(0, Math.min(1, (1.5 - state.scene) / 2.5));
   const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
   gl.viewport(0, 0, W, H);
-  if ((T.fresh || frameNew) && !s.freeze) {
+  if (force || ((T.fresh || frameNew) && !s.freeze)) {
     bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
     // 0: reconstruct the scene from many frames before the eye looks at it (aureon: owl, falcon, dragonfly, verification)
     const live = src === video && s.smooth && !T.fresh, o = auto.obs;
@@ -247,11 +247,12 @@ function render() {
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
 function loop(now) {
   if (video && video.readyState >= 2) {
-    const [w, h] = fit(video.videoWidth, video.videoHeight, cap);
+    const [w, h] = fit(video.videoWidth, video.videoHeight, burst ? 4096 : cap);
     if (w > 2) {
       resize(w, h); src = video;
       if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
-        if (lastR) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        if (lastR && !burst && ++paced > 10) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        if (burst && --burst.left <= 0) { const b = burst; burst = null; dirty = false; render(); b.done(); }   // burst gathered at full size: hand over
         lastR = now; dirty = true; }
     }
   }
@@ -354,7 +355,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { $("app").classList.remove("mirror"); lastR = 0; if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -405,23 +406,29 @@ function exifBlock(desc) { // a small record written into the saved jpeg: when, 
 }
 function record() { const s = state; return `eye-model view. light read as ${lightWord(s.scene)} (${(10 ** s.scene).toPrecision(2)} cd/m2, from ${auto.how || "unknown"}); ` +
   `${Math.round(s.mins)} min in the dark; ${video && auto.obs.nmax > 1 ? auto.obs.nmax + " frames averaged" : "single frame"}; observer age ${s.age}; nothing generated or added.`; }
-async function save() {
-  if (!src || !ok) return;
-  $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
-  const keep = state.split, live = src === video; let still = null;
-  // bright, clean scene: ask the camera for its full-size photo. dim, grainy scene: the averaged live picture is the better one.
-  if (live && auto.obs.nmax <= 2 && window.ImageCapture && track) {
+async function save(clean) {
+  if (!src || !ok || saving) return;
+  saving = true; $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
+  const keep = state.split, live = src === video; let still = null, how = "frame";
+  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
+  // bright, clean scene: ask the camera for its full-size photo.
+  if (live && (clean === true || auto.obs.nmax <= 2) && window.ImageCapture && track) {
     try { const shot = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(no, 1500))]);   // never let a slow camera hold the shutter
       const bmp = await createImageBitmap(shot); if (bmp.width * bmp.height > W * H * 1.2) still = bmp; } catch (e) {}
   }
-  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
   if (still) {
     const [w, h] = fit(still.width, still.height, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(still, 0, 0, w, h);
-    const hold = src; src = cv; resize(w, h); T.fresh = true; render(); src = hold;
+    const hold = src; src = cv; resize(w, h); T.fresh = true; render(true); src = hold; how = "photo";
+  } else if (live && video && Math.max(video.videoWidth, video.videoHeight) > Math.max(W, H) * 1.1) {
+    // dim, grainy scene on a phone that runs the live view small: gather a short burst at the camera's full
+    // video size, averaged the same way, so the photo is not stuck at the small live size.
+    await new Promise(done => { burst = { left: Math.max(2, Math.min(8, auto.obs.nmax)) + 1, done }; T.fresh = true; setTimeout(() => { if (burst) { burst = null; done(); } }, 4000); });
+    how = "burst";
   } else render();
+  lastSave = { how, w: canvas.width, h: canvas.height };
   const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.95));
-  state.split = keep; dirty = true; if (still) T.fresh = true;   // back to the live picture on the next frame
+  state.split = keep; dirty = true; if (still) T.fresh = true; saving = false;   // back to the live picture on the next frame
   if (!blob) return;
   const d = new Date(), p = n => String(n).padStart(2, "0");
   const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
@@ -434,7 +441,7 @@ async function save() {
 
 /* ---------- the only controls: which view, and save ---------- */
 function lightWord(v) { return v < -2 ? "starlight" : v < -0.7 ? "moonlight" : v < 0.7 ? "dusk" : v < 2.4 ? "a lit room" : v < 3.3 ? "an overcast day" : "sunlight"; }
-let lastRead = "";
+let lastRead = "", saving = false;
 function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
@@ -473,12 +480,12 @@ $("file").addEventListener("change", async e => {
   const meta = exif(await fl.slice(0, 262144).arrayBuffer()), u = URL.createObjectURL(fl);
   loadImage(u, meta).catch(() => {}).finally(() => URL.revokeObjectURL(u));
 });
-$("save").addEventListener("click", save);
+$("save").addEventListener("click", () => save());
 
 try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
 $("mark").title = "version " + VERSION;
-if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl };   // test handle: local only, never on the live site
+if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl, get cap() { return cap; }, set cap(v) { cap = v; }, get lastSave() { return lastSave; } };   // test handle: local only, never on the live site
 if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
 else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);

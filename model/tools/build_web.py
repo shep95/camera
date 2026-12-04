@@ -19,7 +19,7 @@ from eyetrue.sdr import RGB_TO_XYZ, XYZ_TO_RGB
 FIELD = np.pi * (65 / 2) ** 2   # 65-degree camera view
 ages = [20, 30, 40, 50, 60, 70, 80]
 logL = np.linspace(-6, 5, 45)
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 K = dict(
     version=VERSION,
     scot=SCOTOPIC_FROM_XYZ.tolist(), V0=V_SCOTOPIC_555, MA=A, MB=B,
