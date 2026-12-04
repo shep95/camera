@@ -51,7 +51,7 @@ class Options:
     scene_white_xy: tuple = None         # None -> partial grey-world estimate (see below)
     # [assumption] how far the adapting white follows the scene's average colour (0 = d65, 1 = full).
     # full grey-world turns a blue-hour sky grey, which people do not report. tune in validation.
-    illuminant_follow: float = 0.5
+    illuminant_follow: float = 0.0   # 0 for ordinary camera frames: the camera's own white balance already did this. raise only for raw input.
     # [assumption] how local the brain's 'white' is (0 = one white for the frame, 1 = fully local).
     # icam06-style partial local adaptation; stops a bright moon from bleaching its surroundings.
     local_white: float = 0.3
@@ -82,7 +82,8 @@ def render(xyz_abs, px_per_deg, observer=Observer(), display=Display(), opt=Opti
             xyz[..., c] += veiling_luminance(xyz[..., c], px_per_deg, observer.age, observer.iris_pigment)
 
     # lens yellowing with age (s-cone band) -- applied in XYZ via Z as a first approximation
-    xyz[..., 2] *= s_cone_transmission_factor(observer.age)
+    # lens yellowing is NOT applied as a tint: a person is adapted to their own lens, so whites stay white.
+    # its real effects (less blue and rod sensitivity) need the spectral table and are not modelled yet.
 
     # 2 retina: cone (photopic) and rod (scotopic) luminance
     Lp = np.maximum(xyz[..., 1], 1e-9)

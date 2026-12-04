@@ -1,6 +1,7 @@
 """build the web app: inject constants computed by the python reference into web/template.html.
 
-run:  python tools/build_web.py   ->  web/dist/index.html
+run:  python tools/build_web.py        ->  web/dist/   (used by the tests)
+      python tools/build_web.py ..     ->  the repo root (what vercel serves)
 no number in the web app's eye model is typed by hand; they come from here.
 """
 import json, os, sys, warnings
@@ -18,7 +19,9 @@ from eyetrue.sdr import RGB_TO_XYZ, XYZ_TO_RGB
 FIELD = np.pi * (65 / 2) ** 2   # 65-degree camera view
 ages = [20, 30, 40, 50, 60, 70, 80]
 logL = np.linspace(-6, 5, 45)
+VERSION = "0.7.0"
 K = dict(
+    version=VERSION,
     scot=SCOTOPIC_FROM_XYZ.tolist(), V0=V_SCOTOPIC_555, MA=A, MB=B,
     rgb2xyz=RGB_TO_XYZ.tolist(), xyz2rgb=XYZ_TO_RGB.tolist(),
     dark=dict(ROD_FINAL=dark.ROD_FINAL, C_PLATEAU=dark.C_PLATEAU, C0=dark.C0, TAU_C=dark.TAU_C, TAU_R=dark.TAU_R, R0=dark.R0),
@@ -39,7 +42,8 @@ FONTS = [("Instrument Serif", "italic", 400, "instrument-serif-latin-400-italic.
          ("Inter", "normal", 200, "inter-latin-200-normal.woff2"), ("Inter", "normal", 300, "inter-latin-300-normal.woff2"),
          ("Inter", "normal", 400, "inter-latin-400-normal.woff2")]
 face = "".join(f'@font-face{{font-family:"{f}";font-style:{st};font-weight:{w};font-display:swap;src:url(fonts/{fn}) format("woff2")}}\n' for f, st, w, fn in FONTS)
-dist = os.path.join(ROOT, "web", "dist"); os.makedirs(os.path.join(dist, "fonts"), exist_ok=True)
+dist = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "web", "dist")   # pass the repo root to publish
+os.makedirs(os.path.join(dist, "fonts"), exist_ok=True)
 for name, text in (("index.html", html), ("styles.css", face + css), ("app.js", js)):
     open(os.path.join(dist, name), "w").write(text)
 for *_, fn in FONTS:

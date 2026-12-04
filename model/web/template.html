@@ -11,10 +11,11 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>literally nothing</title>
+<meta name="description" content="a camera that shows the scene the way your eyes would see it, not the way the sensor recorded it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070909;--ink:#eef0ee;--dim:rgba(238,240,238,.5);--faint:rgba(238,240,238,.28);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--accent:#5c8c54}
+:root{--bg:#070909;--ink:#eef0ee;--dim:rgba(238,240,238,.66);--faint:rgba(238,240,238,.5);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--accent:#5c8c54}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -35,6 +36,8 @@ header{grid-area:top;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 20
 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
 .has canvas{display:block}
 .snap canvas{opacity:.35}
+.mirror canvas{transform:scaleX(-1)}
+.split canvas{cursor:ew-resize;touch-action:none}
 .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:var(--dim)}
 .has .state{display:none}
 .go{background:var(--ink);color:#070909;font-weight:400;padding:11px 18px;border-radius:12px}
@@ -61,21 +64,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;displ
 <body>
 <div class="app" id="app">
   <header>
-    <div class="mark">literally nothing</div>
+    <div class="mark" id="mark">literally nothing</div>
     <div class="links" id="viewlinks">
-      <button class="q" data-view="0" aria-pressed="true">your eyes</button>
-      <button class="q" data-view="0.5" aria-pressed="false">side by side</button>
-      <button class="q" data-view="1" aria-pressed="false">the camera</button>
+      <button class="q" data-view="0" aria-pressed="true" title="the scene as the eye model shows it">your eyes</button>
+      <button class="q" data-view="0.5" aria-pressed="false" title="camera on the left, your eyes on the right. drag the line.">side by side</button>
+      <button class="q" data-view="1" aria-pressed="false" title="the picture exactly as the camera gave it">the camera</button>
     </div>
   </header>
   <div class="view">
-    <canvas id="c"></canvas>
+    <canvas id="c" role="img" aria-label="camera view"></canvas>
     <div class="state">
       <div id="msg" role="status">starting the camera…</div>
       <button class="go" id="bcam" hidden>try the camera again</button>
     </div>
   </div>
-  <div class="read"><span id="read"></span><span class="keys">space takes the photo · f flips the camera · o opens a photo · 1 2 3 switch the view</span></div>
+  <div class="read"><span id="read" aria-live="polite"></span><span class="keys">space takes the photo · f flips the camera · o opens a photo · 1 2 3 switch the view</span></div>
   <div class="ctl">
     <button class="k" id="again2" aria-label="open a photo" title="open a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 16.5l4.5-4.5 3.5 3.5 3-3 5 5"/><circle cx="9" cy="9.5" r="1.3"/></svg></button>
     <button class="shut" id="save" aria-label="take the photo" title="take the photo" disabled></button>
@@ -163,6 +166,10 @@ const mat3 M16I=mat3(1.86206786,.38752654,-.0158415, -1.01125463,.62144744,-.034
 float l10(float x){ return log(x)*.4342944819; }
 vec4 blur(sampler2D t, vec2 uv, float lod){ vec2 px=exp2(lod)/uRes*.75; vec4 s=vec4(0.);
   for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=textureLod(t,uv+vec2(float(i),float(j))*px,lod); return s/9.; }
+vec4 blurE(sampler2D t, vec2 uv, float lod){ // edge-aware: adaptation does not leak across a strong edge (no halo at the horizon)
+  vec2 px=exp2(lod)/uRes*.75; vec4 c=textureLod(t,uv,min(lod,2.)), s=vec4(0.); float w=0.;
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec4 v=textureLod(t,uv+vec2(float(i),float(j))*px,lod); float d=v.r-c.r, k=exp(-d*d/.18)+1e-4; s+=v*k; w+=k; }
+  return s/w; }
 float lmes(float m,float Lp,float Ls){ return (m*Lp+(1.-m)*Ls*V0)/(m+(1.-m)*V0); }
 float mesM(float Lp,float Ls){ Lp=max(Lp,1e-12); Ls=max(Ls,1e-12); float lo=0.,hi=1.;
   for(int i=0;i<26;i++){ float mid=.5*(lo+hi); if(MA+MB*l10(lmes(mid,Lp,Ls))-mid>0.) lo=mid; else hi=mid; }
@@ -181,7 +188,7 @@ void main(){
   for(int i=0;i<14;i++){ if(i>=uNG) break; veil+=uGW[i]*textureLod(uXYZ,vUV,uGL[i]).rgb; }
   x+=veil; x.z*=uLens;
   vec2 gl=textureLod(uLog,vUV,uMaxLod).rg; float s=uScene/pow(10.,gl.r);
-  vec2 ll= uAdaptLod>=uMaxLod ? gl : blur(uLog,vUV,uAdaptLod).rg;
+  vec2 ll= uAdaptLod>=uMaxLod ? gl : blurE(uLog,vUV,uAdaptLod).rg;
   float LaP=(pow(10.,ll.r)+veil.y)*s, LaS=(pow(10.,ll.g)+max(dot(veil,SC),0.))*s;
   float m=mesM(LaP,LaS), LaM=lmes(m,max(LaP,1e-12),max(LaS,1e-12));
   float gP=pow(10.,gl.r)*s, gS=pow(10.,gl.g)*s, mG=mesM(gP,gS), LaG=lmes(mG,gP,gS);
@@ -205,7 +212,7 @@ void main(){
   float M=pow(max(t,0.),.9)*sqrt(J/100.)*CK*pow(fl,.25);
   vec3 disp=vec3(0.);
   if(J>0.){ vec3 D2; float fl2,Aw2; vec3 dw=vec3(D65.x/D65.y,1.,(1.-D65.x-D65.y)/D65.y)*100.; vc(dw,uDisp.w,uDisp.x,D2,fl2,Aw2);
-    float C=M/pow(fl2,.25), t2=pow(C/(sqrt(J/100.)*CK),1./.9), A2=Aw2*pow(J/100.,1./(uDisp.y*ZZ));
+    float C=M/pow(max(fl2,fl),.25), t2=pow(C/(sqrt(J/100.)*CK),1./.9), A2=Aw2*pow(J/100.,1./(uDisp.y*ZZ));
     float p2=A2/NBB+.305, p3=1.05, a2=0., b2=0.;
     if(t2>1e-9){ float p1=(50000./13.*uDisp.z*NBB*et)/t2, sh=sin(h), ch=cos(h), nn=p2*(2.+p3)*(460./1403.);
       if(abs(sh)>=abs(ch)){ b2=nn/(p1/sh+(2.+p3)*(220./1403.)*(ch/sh)-27./1403.+p3*(6300./1403.)); a2=b2*ch/sh; }
@@ -236,12 +243,13 @@ const $ = id => document.getElementById(id);
 const canvas = $("c");
 const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false });
 const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, smooth: true, split: 0,
-                localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0.5, tint: [0.300, 0.315] };
+                localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
   obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
 let frameNew = false;
-let facing = "environment", wantCam = false, lock = null;
+let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0;
+const VERSION = K.version;
 
 function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
 function prog(fs) {
@@ -270,6 +278,8 @@ function fbo(ts) {
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("this device can't run the eye model (no float render targets).");
   return fb;
 }
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); ok = false; }); // phone took the graphics away: wait, don't die
+canvas.addEventListener("webglcontextrestored", () => { try { T = {}; P = {}; W = H = 0; init(); if (src && src !== video) { resize(src.width, src.height); } dirty = true; } catch (e) { say(e.message); show(false); } });
 function init() {
   if (!gl) throw new Error("this browser has no webgl2, which the eye model needs.");
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) throw new Error("this device can't run the eye model (no float render targets).");
@@ -311,7 +321,7 @@ function render() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.useProgram(P.b.p);
   gl.uniform1i(u.uXYZ, 1); gl.uniform1i(u.uLog, 2); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uMaxLod, maxLod);
   gl.uniform1f(u.uAdaptLod, s.localAdapt ? Math.min(maxLod, Math.max(0, Math.log2(s.adaptDeg * ppd * 3.4641))) : maxLod);
-  gl.uniform1f(u.uScene, L); gl.uniform1f(u.uLens, Eye.lens(s.age)); gl.uniform1f(u.uRod, Eye.rod(s.mins)); gl.uniform1f(u.uThr, 10 ** Eye.logThr(s.mins));
+  gl.uniform1f(u.uScene, L); gl.uniform1f(u.uLens, 1); /* lens yellowing is not shown as a tint: people are adapted to their own lens */ gl.uniform1f(u.uRod, Eye.rod(s.mins)); gl.uniform1f(u.uThr, 10 ** Eye.logThr(s.mins));
   gl.uniform1f(u.uLW, s.localWhite); gl.uniform1f(u.uFollow, s.follow); gl.uniform1f(u.uPPD, ppd); gl.uniform1f(u.uAcuity, s.acuity ? 1 : 0);
   gl.uniform2f(u.uTint, s.tint[0], s.tint[1]); gl.uniform1i(u.uNG, g.W.length);
   if (g.W.length) { gl.uniform1fv(u.uGW, new Float32Array(g.W)); gl.uniform1fv(u.uGL, new Float32Array(g.Lod)); }
@@ -326,14 +336,15 @@ function render() {
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
 function loop(now) {
   if (video && video.readyState >= 2) {
-    const [w, h] = fit(video.videoWidth, video.videoHeight, 1280);
+    const [w, h] = fit(video.videoWidth, video.videoHeight, cap);
     if (w > 2) {
       resize(w, h); src = video;
-      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); } }
-      dirty = true;
+      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
+        if (lastR) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        lastR = now; dirty = true; }
     }
   }
-  if (dirty) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
+  if (dirty && ok) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
   requestAnimationFrame(loop);
 }
 
@@ -353,7 +364,7 @@ function observe() {
   const ew = video.videoWidth, eh = video.videoHeight, o = auto.obs;
   m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH); m2.drawImage(video, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, GH, 64, 64);
   const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, 64, 64).data;
-  const g = new Float32Array(GW * GH), patch = new Float32Array(4096); let ysum = 0;
+  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH), patch = auto.bufP = auto.bufP || new Float32Array(4096); let ysum = 0;
   for (let i = 0; i < g.length; i++) { g[i] = 0.2126 * a[i * 4] + 0.7152 * a[i * 4 + 1] + 0.0722 * a[i * 4 + 2]; ysum += lin(g[i]); }
   for (let i = 0; i < 4096; i++) patch[i] = b[i * 4 + 1];
   auto.y = ysum / g.length; o.reset = true;
@@ -367,7 +378,7 @@ function observe() {
     if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
     o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 1.5;                    // too fast to align: start over
     const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
-    const d = new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
+    const d = auto.bufD = auto.bufD || new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
     d.sort(); const sig = 1.4826 * d[2048] / Math.SQRT2;                  // owl: per-frame noise from the median frame-to-frame change
     o.sigma += (Math.max(sig, 0.3) - o.sigma) * 0.2;
     o.nmax = Math.max(1, Math.min(32, Math.ceil(o.sigma * o.sigma)));     // adaptive observation: gather frames until grain is under 1/255
@@ -383,7 +394,7 @@ function observe() {
     let z = 0; const e = S.map(q => { const w = Math.exp((q[0] / mMax + q[1] / hMax + q[2]) / 0.5); z += w; return w; });
     auto.yAtt = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0);
   } else { o.sx = o.sy = o.rx = o.ry = 0; }
-  auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;
+  auto.bufG = auto.g; auto.bufP = auto.prev; auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;  // swap buffers, no new memory per frame
 }
 function meter(now) {
   const set = track && track.getSettings ? track.getSettings() : {}, o = auto.obs;
@@ -432,7 +443,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -442,6 +453,9 @@ async function openCam(quiet) {
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
     video = v; track = st.getVideoTracks()[0];
+    const fm = track.getSettings ? track.getSettings().facingMode : ""; $("app").classList.toggle("mirror", fm === "user");   // selfie preview is mirrored, the saved photo is not
+    track.addEventListener("ended", () => { if (track && video === v) { stopCam(); src = null; show(false); wantCam = false; say("the camera stopped. plug it back in or pick it again.", true); } });
+    try { cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput").length; } catch (e) { cams = 0; }
     auto.rvfc = !!v.requestVideoFrameCallback; if (auto.rvfc) { const tick = () => { auto.fresh = true; if (video === v) v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); } state.mins = 10; say(""); show(true); ui();
     try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
   } catch (e) { wantCam = false; if (src) return; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site in your browser, then try again. or open a photo with the picture button." : "no camera answered. plug one in and try again, or open a photo with the picture button.", true); }
@@ -467,33 +481,71 @@ function loadImage(url, meta) {
     im.src = url;
   });
 }
-function save() {
-  if (!src) return;
-  render();
+function exifBlock(desc) { // a small record written into the saved jpeg: when, with what, and how it was made
+  const d = new Date(), p = n => String(n).padStart(2, "0"), enc = new TextEncoder();
+  const when = `${d.getFullYear()}:${p(d.getMonth() + 1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const tags = [[0x010E, desc], [0x0131, "literally nothing " + VERSION], [0x0132, when]].map(([t, v]) => [t, enc.encode(v.replace(/[^\x20-\x7e]/g, "?") + "\0")]);
+  const dataOff = 8 + 2 + tags.length * 12 + 4, size = dataOff + tags.reduce((n, t) => n + t[1].length, 0);
+  const buf = new Uint8Array(10 + size), v = new DataView(buf.buffer); let o = 0, dp = dataOff;
+  v.setUint16(0, 0xFFE1); v.setUint16(2, size + 8); buf.set(enc.encode("Exif\0\0"), 4); const T0 = 10;
+  buf.set([0x4D, 0x4D, 0, 0x2A], T0); v.setUint32(T0 + 4, 8); v.setUint16(T0 + 8, tags.length); o = T0 + 10;
+  for (const [t, bytes] of tags) { v.setUint16(o, t); v.setUint16(o + 2, 2); v.setUint32(o + 4, bytes.length); v.setUint32(o + 8, dp); buf.set(bytes, T0 + dp); dp += bytes.length; o += 12; }
+  return buf;
+}
+function record() { const s = state; return `eye-model view. light read as ${lightWord(s.scene)} (${(10 ** s.scene).toPrecision(2)} cd/m2, from ${auto.how || "unknown"}); ` +
+  `${Math.round(s.mins)} min in the dark; ${video && auto.obs.nmax > 1 ? auto.obs.nmax + " frames averaged" : "single frame"}; observer age ${s.age}; nothing generated or added.`; }
+async function save() {
+  if (!src || !ok) return;
   $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
-  canvas.toBlob(async b => {
-    const d = new Date(), p = n => String(n).padStart(2, "0");
-    const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
-    const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches; // phones: hand it to the share sheet so it can go to photos
-    try { const fl = new File([b], name, { type: "image/jpeg" }); if (coarse && navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, "image/jpeg", 0.95);
+  const keep = state.split, live = src === video; let still = null;
+  // bright, clean scene: ask the camera for its full-size photo. dim, grainy scene: the averaged live picture is the better one.
+  if (live && auto.obs.nmax <= 2 && window.ImageCapture && track) {
+    try { const shot = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(no, 1500))]);   // never let a slow camera hold the shutter
+      const bmp = await createImageBitmap(shot); if (bmp.width * bmp.height > W * H * 1.2) still = bmp; } catch (e) {}
+  }
+  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
+  if (still) {
+    const [w, h] = fit(still.width, still.height, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(still, 0, 0, w, h);
+    const hold = src; src = cv; resize(w, h); T.fresh = true; render(); src = hold;
+  } else render();
+  const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.95));
+  state.split = keep; dirty = true; if (still) T.fresh = true;   // back to the live picture on the next frame
+  if (!blob) return;
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+  const raw = new Uint8Array(await blob.arrayBuffer()), b = new Blob([raw.subarray(0, 2), exifBlock(record()), raw.subarray(2)], { type: "image/jpeg" });
+  const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches; // phones: hand it to the share sheet so it can go to photos
+  try { const fl = new File([b], name, { type: "image/jpeg" }); if (coarse && navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 /* ---------- the only controls: which view, and save ---------- */
 function lightWord(v) { return v < -2 ? "starlight" : v < -0.7 ? "moonlight" : v < 0.7 ? "dusk" : v < 2.4 ? "a lit room" : v < 3.3 ? "an overcast day" : "sunlight"; }
+let lastRead = "";
 function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
-  const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
-  const acc = video && auto.obs.nmax > 1 ? ` · grain averaged over ${auto.obs.nmax} frames` : "";
-  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}${acc}` : "";
+  const rod = L >= 5 ? "" : ` · eyes ${Math.round(Eye.rod(s.mins) * 10) * 10}% used to the dark`;
+  const acc = video && auto.obs.nmax > 1 ? " · smoothing out camera grain" : "";
+  const txt = src ? `light: <b>${lightWord(s.scene)}</b> · ${col}${rod}${acc}` : "";
+  if (txt !== lastRead) { lastRead = txt; $("read").innerHTML = txt;      // only speak when the words change
+    canvas.setAttribute("aria-label", src ? `${video ? "live camera" : "photo"}, shown the way eyes would see it. light: ${lightWord(s.scene)}, ${col}.` : "camera view, nothing showing yet"); }
   $("read").title = auto.how ? "light read from " + auto.how : "";
-  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
+  const mid = s.split > 0 && s.split < 1; $("app").classList.toggle("split", mid);
+  document.querySelectorAll("[data-view]").forEach(b => { const v = +b.dataset.view; b.setAttribute("aria-pressed", String(v === 0.5 ? mid : v === s.split)); });
   for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }
+  $("flip").hidden = !!video && cams < 2;                                  // one camera: nothing to switch to
   dirty = true;
 }
+// drag the line in side by side (#39)
+let drag = false;
+const dragTo = e => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), iw = W * k, x0 = r.left + (r.width - iw) / 2;
+  let f = (e.clientX - x0) / iw; if ($("app").classList.contains("mirror")) f = 1 - f; state.split = Math.max(0.02, Math.min(0.98, f)); ui(); };
+canvas.addEventListener("pointerdown", e => { if (state.split > 0 && state.split < 1) { drag = true; canvas.setPointerCapture(e.pointerId); dragTo(e); } });
+canvas.addEventListener("pointermove", e => { if (drag) dragTo(e); });
+canvas.addEventListener("pointerup", () => { drag = false; }); canvas.addEventListener("pointercancel", () => { drag = false; });
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
 $("bcam").addEventListener("click", () => openCam());
 $("flip").addEventListener("click", () => { if (video) facing = facing === "environment" ? "user" : "environment"; openCam(); });
@@ -514,7 +566,8 @@ $("save").addEventListener("click", save);
 
 try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
-window.LN = { state, auto, ui, loadImage, render, Eye, exif };
+$("mark").title = "version " + VERSION;
+if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl };   // test handle: local only, never on the live site
 if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
 else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);

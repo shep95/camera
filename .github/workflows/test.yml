@@ -1,0 +1,19 @@
+name: tests
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r model/requirements.txt
+      - name: site files in the repo root must match the source
+        run: |
+          python model/tools/build_web.py .
+          git diff --exit-code -- index.html app.js styles.css sw.js manifest.webmanifest
+      - name: model and app tests (chrome's test camera, software graphics)
+        run: cd model && python -m pytest -q -W ignore tests

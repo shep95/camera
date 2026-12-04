@@ -1,5 +1,5 @@
 "use strict";
-const K = {"scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
+const K = {"version":"0.7.0","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
 
 /* ---------- eye model, javascript side (mirrors the python reference) ---------- */
 const Eye = {
@@ -77,6 +77,10 @@ const mat3 M16I=mat3(1.86206786,.38752654,-.0158415, -1.01125463,.62144744,-.034
 float l10(float x){ return log(x)*.4342944819; }
 vec4 blur(sampler2D t, vec2 uv, float lod){ vec2 px=exp2(lod)/uRes*.75; vec4 s=vec4(0.);
   for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=textureLod(t,uv+vec2(float(i),float(j))*px,lod); return s/9.; }
+vec4 blurE(sampler2D t, vec2 uv, float lod){ // edge-aware: adaptation does not leak across a strong edge (no halo at the horizon)
+  vec2 px=exp2(lod)/uRes*.75; vec4 c=textureLod(t,uv,min(lod,2.)), s=vec4(0.); float w=0.;
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec4 v=textureLod(t,uv+vec2(float(i),float(j))*px,lod); float d=v.r-c.r, k=exp(-d*d/.18)+1e-4; s+=v*k; w+=k; }
+  return s/w; }
 float lmes(float m,float Lp,float Ls){ return (m*Lp+(1.-m)*Ls*V0)/(m+(1.-m)*V0); }
 float mesM(float Lp,float Ls){ Lp=max(Lp,1e-12); Ls=max(Ls,1e-12); float lo=0.,hi=1.;
   for(int i=0;i<26;i++){ float mid=.5*(lo+hi); if(MA+MB*l10(lmes(mid,Lp,Ls))-mid>0.) lo=mid; else hi=mid; }
@@ -95,7 +99,7 @@ void main(){
   for(int i=0;i<14;i++){ if(i>=uNG) break; veil+=uGW[i]*textureLod(uXYZ,vUV,uGL[i]).rgb; }
   x+=veil; x.z*=uLens;
   vec2 gl=textureLod(uLog,vUV,uMaxLod).rg; float s=uScene/pow(10.,gl.r);
-  vec2 ll= uAdaptLod>=uMaxLod ? gl : blur(uLog,vUV,uAdaptLod).rg;
+  vec2 ll= uAdaptLod>=uMaxLod ? gl : blurE(uLog,vUV,uAdaptLod).rg;
   float LaP=(pow(10.,ll.r)+veil.y)*s, LaS=(pow(10.,ll.g)+max(dot(veil,SC),0.))*s;
   float m=mesM(LaP,LaS), LaM=lmes(m,max(LaP,1e-12),max(LaS,1e-12));
   float gP=pow(10.,gl.r)*s, gS=pow(10.,gl.g)*s, mG=mesM(gP,gS), LaG=lmes(mG,gP,gS);
@@ -119,7 +123,7 @@ void main(){
   float M=pow(max(t,0.),.9)*sqrt(J/100.)*CK*pow(fl,.25);
   vec3 disp=vec3(0.);
   if(J>0.){ vec3 D2; float fl2,Aw2; vec3 dw=vec3(D65.x/D65.y,1.,(1.-D65.x-D65.y)/D65.y)*100.; vc(dw,uDisp.w,uDisp.x,D2,fl2,Aw2);
-    float C=M/pow(fl2,.25), t2=pow(C/(sqrt(J/100.)*CK),1./.9), A2=Aw2*pow(J/100.,1./(uDisp.y*ZZ));
+    float C=M/pow(max(fl2,fl),.25), t2=pow(C/(sqrt(J/100.)*CK),1./.9), A2=Aw2*pow(J/100.,1./(uDisp.y*ZZ));
     float p2=A2/NBB+.305, p3=1.05, a2=0., b2=0.;
     if(t2>1e-9){ float p1=(50000./13.*uDisp.z*NBB*et)/t2, sh=sin(h), ch=cos(h), nn=p2*(2.+p3)*(460./1403.);
       if(abs(sh)>=abs(ch)){ b2=nn/(p1/sh+(2.+p3)*(220./1403.)*(ch/sh)-27./1403.+p3*(6300./1403.)); a2=b2*ch/sh; }
@@ -150,12 +154,13 @@ const $ = id => document.getElementById(id);
 const canvas = $("c");
 const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false });
 const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, boost: 1, acuity: true, smooth: true, split: 0,
-                localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0.5, tint: [0.300, 0.315] };
+                localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
   obs: { sigma: 1.2, nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 } };
 let frameNew = false;
-let facing = "environment", wantCam = false, lock = null;
+let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0;
+const VERSION = K.version;
 
 function say(t, retry) { $("msg").textContent = t; $("bcam").hidden = !retry; }
 function prog(fs) {
@@ -184,6 +189,8 @@ function fbo(ts) {
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("this device can't run the eye model (no float render targets).");
   return fb;
 }
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); ok = false; }); // phone took the graphics away: wait, don't die
+canvas.addEventListener("webglcontextrestored", () => { try { T = {}; P = {}; W = H = 0; init(); if (src && src !== video) { resize(src.width, src.height); } dirty = true; } catch (e) { say(e.message); show(false); } });
 function init() {
   if (!gl) throw new Error("this browser has no webgl2, which the eye model needs.");
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) throw new Error("this device can't run the eye model (no float render targets).");
@@ -225,7 +232,7 @@ function render() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.useProgram(P.b.p);
   gl.uniform1i(u.uXYZ, 1); gl.uniform1i(u.uLog, 2); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uMaxLod, maxLod);
   gl.uniform1f(u.uAdaptLod, s.localAdapt ? Math.min(maxLod, Math.max(0, Math.log2(s.adaptDeg * ppd * 3.4641))) : maxLod);
-  gl.uniform1f(u.uScene, L); gl.uniform1f(u.uLens, Eye.lens(s.age)); gl.uniform1f(u.uRod, Eye.rod(s.mins)); gl.uniform1f(u.uThr, 10 ** Eye.logThr(s.mins));
+  gl.uniform1f(u.uScene, L); gl.uniform1f(u.uLens, 1); /* lens yellowing is not shown as a tint: people are adapted to their own lens */ gl.uniform1f(u.uRod, Eye.rod(s.mins)); gl.uniform1f(u.uThr, 10 ** Eye.logThr(s.mins));
   gl.uniform1f(u.uLW, s.localWhite); gl.uniform1f(u.uFollow, s.follow); gl.uniform1f(u.uPPD, ppd); gl.uniform1f(u.uAcuity, s.acuity ? 1 : 0);
   gl.uniform2f(u.uTint, s.tint[0], s.tint[1]); gl.uniform1i(u.uNG, g.W.length);
   if (g.W.length) { gl.uniform1fv(u.uGW, new Float32Array(g.W)); gl.uniform1fv(u.uGL, new Float32Array(g.Lod)); }
@@ -240,14 +247,15 @@ function render() {
 function fit(w, h, cap) { const k = Math.min(1, cap / Math.max(w, h)); return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))]; }
 function loop(now) {
   if (video && video.readyState >= 2) {
-    const [w, h] = fit(video.videoWidth, video.videoHeight, 1280);
+    const [w, h] = fit(video.videoWidth, video.videoHeight, cap);
     if (w > 2) {
       resize(w, h); src = video;
-      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); } }
-      dirty = true;
+      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
+        if (lastR) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
+        lastR = now; dirty = true; }
     }
   }
-  if (dirty) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
+  if (dirty && ok) { dirty = false; try { render(); } catch (e) { ok = false; show(false); say(e.message); } }
   requestAnimationFrame(loop);
 }
 
@@ -267,7 +275,7 @@ function observe() {
   const ew = video.videoWidth, eh = video.videoHeight, o = auto.obs;
   m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH); m2.drawImage(video, (ew - 64) / 2, (eh - 64) / 2, 64, 64, 0, GH, 64, 64);
   const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, 64, 64).data;
-  const g = new Float32Array(GW * GH), patch = new Float32Array(4096); let ysum = 0;
+  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH), patch = auto.bufP = auto.bufP || new Float32Array(4096); let ysum = 0;
   for (let i = 0; i < g.length; i++) { g[i] = 0.2126 * a[i * 4] + 0.7152 * a[i * 4 + 1] + 0.0722 * a[i * 4 + 2]; ysum += lin(g[i]); }
   for (let i = 0; i < 4096; i++) patch[i] = b[i * 4 + 1];
   auto.y = ysum / g.length; o.reset = true;
@@ -281,7 +289,7 @@ function observe() {
     if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
     o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 1.5;                    // too fast to align: start over
     const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
-    const d = new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
+    const d = auto.bufD = auto.bufD || new Float32Array(4096); for (let i = 0; i < 4096; i++) d[i] = Math.abs(patch[i] - auto.prev[i]);
     d.sort(); const sig = 1.4826 * d[2048] / Math.SQRT2;                  // owl: per-frame noise from the median frame-to-frame change
     o.sigma += (Math.max(sig, 0.3) - o.sigma) * 0.2;
     o.nmax = Math.max(1, Math.min(32, Math.ceil(o.sigma * o.sigma)));     // adaptive observation: gather frames until grain is under 1/255
@@ -297,7 +305,7 @@ function observe() {
     let z = 0; const e = S.map(q => { const w = Math.exp((q[0] / mMax + q[1] / hMax + q[2]) / 0.5); z += w; return w; });
     auto.yAtt = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0);
   } else { o.sx = o.sy = o.rx = o.ry = 0; }
-  auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;
+  auto.bufG = auto.g; auto.bufP = auto.prev; auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;  // swap buffers, no new memory per frame
 }
 function meter(now) {
   const set = track && track.getSettings ? track.getSettings() : {}, o = auto.obs;
@@ -346,7 +354,7 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
@@ -356,6 +364,9 @@ async function openCam(quiet) {
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
     video = v; track = st.getVideoTracks()[0];
+    const fm = track.getSettings ? track.getSettings().facingMode : ""; $("app").classList.toggle("mirror", fm === "user");   // selfie preview is mirrored, the saved photo is not
+    track.addEventListener("ended", () => { if (track && video === v) { stopCam(); src = null; show(false); wantCam = false; say("the camera stopped. plug it back in or pick it again.", true); } });
+    try { cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput").length; } catch (e) { cams = 0; }
     auto.rvfc = !!v.requestVideoFrameCallback; if (auto.rvfc) { const tick = () => { auto.fresh = true; if (video === v) v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); } state.mins = 10; say(""); show(true); ui();
     try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} // keep the screen on, like a camera app
   } catch (e) { wantCam = false; if (src) return; say(e && e.name === "NotAllowedError" ? "the camera is blocked. allow it for this site in your browser, then try again. or open a photo with the picture button." : "no camera answered. plug one in and try again, or open a photo with the picture button.", true); }
@@ -381,33 +392,71 @@ function loadImage(url, meta) {
     im.src = url;
   });
 }
-function save() {
-  if (!src) return;
-  render();
+function exifBlock(desc) { // a small record written into the saved jpeg: when, with what, and how it was made
+  const d = new Date(), p = n => String(n).padStart(2, "0"), enc = new TextEncoder();
+  const when = `${d.getFullYear()}:${p(d.getMonth() + 1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const tags = [[0x010E, desc], [0x0131, "literally nothing " + VERSION], [0x0132, when]].map(([t, v]) => [t, enc.encode(v.replace(/[^\x20-\x7e]/g, "?") + "\0")]);
+  const dataOff = 8 + 2 + tags.length * 12 + 4, size = dataOff + tags.reduce((n, t) => n + t[1].length, 0);
+  const buf = new Uint8Array(10 + size), v = new DataView(buf.buffer); let o = 0, dp = dataOff;
+  v.setUint16(0, 0xFFE1); v.setUint16(2, size + 8); buf.set(enc.encode("Exif\0\0"), 4); const T0 = 10;
+  buf.set([0x4D, 0x4D, 0, 0x2A], T0); v.setUint32(T0 + 4, 8); v.setUint16(T0 + 8, tags.length); o = T0 + 10;
+  for (const [t, bytes] of tags) { v.setUint16(o, t); v.setUint16(o + 2, 2); v.setUint32(o + 4, bytes.length); v.setUint32(o + 8, dp); buf.set(bytes, T0 + dp); dp += bytes.length; o += 12; }
+  return buf;
+}
+function record() { const s = state; return `eye-model view. light read as ${lightWord(s.scene)} (${(10 ** s.scene).toPrecision(2)} cd/m2, from ${auto.how || "unknown"}); ` +
+  `${Math.round(s.mins)} min in the dark; ${video && auto.obs.nmax > 1 ? auto.obs.nmax + " frames averaged" : "single frame"}; observer age ${s.age}; nothing generated or added.`; }
+async function save() {
+  if (!src || !ok) return;
   $("app").classList.add("snap"); setTimeout(() => $("app").classList.remove("snap"), 90);
-  canvas.toBlob(async b => {
-    const d = new Date(), p = n => String(n).padStart(2, "0");
-    const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
-    const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches; // phones: hand it to the share sheet so it can go to photos
-    try { const fl = new File([b], name, { type: "image/jpeg" }); if (coarse && navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, "image/jpeg", 0.95);
+  const keep = state.split, live = src === video; let still = null;
+  // bright, clean scene: ask the camera for its full-size photo. dim, grainy scene: the averaged live picture is the better one.
+  if (live && auto.obs.nmax <= 2 && window.ImageCapture && track) {
+    try { const shot = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(no, 1500))]);   // never let a slow camera hold the shutter
+      const bmp = await createImageBitmap(shot); if (bmp.width * bmp.height > W * H * 1.2) still = bmp; } catch (e) {}
+  }
+  state.split = 0;                                        // the photo is always the eye view, whatever is on screen
+  if (still) {
+    const [w, h] = fit(still.width, still.height, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(still, 0, 0, w, h);
+    const hold = src; src = cv; resize(w, h); T.fresh = true; render(); src = hold;
+  } else render();
+  const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.95));
+  state.split = keep; dirty = true; if (still) T.fresh = true;   // back to the live picture on the next frame
+  if (!blob) return;
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = `literally-nothing-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+  const raw = new Uint8Array(await blob.arrayBuffer()), b = new Blob([raw.subarray(0, 2), exifBlock(record()), raw.subarray(2)], { type: "image/jpeg" });
+  const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches; // phones: hand it to the share sheet so it can go to photos
+  try { const fl = new File([b], name, { type: "image/jpeg" }); if (coarse && navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 /* ---------- the only controls: which view, and save ---------- */
 function lightWord(v) { return v < -2 ? "starlight" : v < -0.7 ? "moonlight" : v < 0.7 ? "dusk" : v < 2.4 ? "a lit room" : v < 3.3 ? "an overcast day" : "sunlight"; }
+let lastRead = "";
 function ui() {
   const s = state, L = 10 ** s.scene;
   const col = L >= 5 ? "full colour" : L > 0.02 ? "colour fading" : "mostly grey";
-  const rod = L >= 5 ? "" : ` · night vision ${Math.round(Eye.rod(s.mins) * 100)}% ready`;
-  const acc = video && auto.obs.nmax > 1 ? ` · grain averaged over ${auto.obs.nmax} frames` : "";
-  $("read").innerHTML = src ? `reading the light as <b>${lightWord(s.scene)}</b> · ${col}${rod}${acc}` : "";
+  const rod = L >= 5 ? "" : ` · eyes ${Math.round(Eye.rod(s.mins) * 10) * 10}% used to the dark`;
+  const acc = video && auto.obs.nmax > 1 ? " · smoothing out camera grain" : "";
+  const txt = src ? `light: <b>${lightWord(s.scene)}</b> · ${col}${rod}${acc}` : "";
+  if (txt !== lastRead) { lastRead = txt; $("read").innerHTML = txt;      // only speak when the words change
+    canvas.setAttribute("aria-label", src ? `${video ? "live camera" : "photo"}, shown the way eyes would see it. light: ${lightWord(s.scene)}, ${col}.` : "camera view, nothing showing yet"); }
   $("read").title = auto.how ? "light read from " + auto.how : "";
-  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.view === s.split)));
+  const mid = s.split > 0 && s.split < 1; $("app").classList.toggle("split", mid);
+  document.querySelectorAll("[data-view]").forEach(b => { const v = +b.dataset.view; b.setAttribute("aria-pressed", String(v === 0.5 ? mid : v === s.split)); });
   for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }
+  $("flip").hidden = !!video && cams < 2;                                  // one camera: nothing to switch to
   dirty = true;
 }
+// drag the line in side by side (#39)
+let drag = false;
+const dragTo = e => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), iw = W * k, x0 = r.left + (r.width - iw) / 2;
+  let f = (e.clientX - x0) / iw; if ($("app").classList.contains("mirror")) f = 1 - f; state.split = Math.max(0.02, Math.min(0.98, f)); ui(); };
+canvas.addEventListener("pointerdown", e => { if (state.split > 0 && state.split < 1) { drag = true; canvas.setPointerCapture(e.pointerId); dragTo(e); } });
+canvas.addEventListener("pointermove", e => { if (drag) dragTo(e); });
+canvas.addEventListener("pointerup", () => { drag = false; }); canvas.addEventListener("pointercancel", () => { drag = false; });
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
 $("bcam").addEventListener("click", () => openCam());
 $("flip").addEventListener("click", () => { if (video) facing = facing === "environment" ? "user" : "environment"; openCam(); });
@@ -428,7 +477,8 @@ $("save").addEventListener("click", save);
 
 try { init(); } catch (e) { say(e.message); }
 ui(); requestAnimationFrame(loop);
-window.LN = { state, auto, ui, loadImage, render, Eye, exif };
+$("mark").title = "version " + VERSION;
+if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") window.LN = { state, auto, ui, loadImage, render, Eye, exif, save, gl };   // test handle: local only, never on the live site
 if (!ok) {} else if (location.protocol === "file:") say("open this over https to use the camera. the picture button opens a photo.");
 else { // opened like an app: go straight to the camera, and keep working offline
   if (ok) openCam(true);

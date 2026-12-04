@@ -24,6 +24,10 @@ def scene_to_display_xyz(xyz_rel, white_rel, La_scene, La_display,
     d65 = colour.xy_to_XYZ(colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]) * 100
     J = np.nan_to_num(spec.J)
     M = np.nan_to_num(spec.M)
+    # rule: the app only removes. cam16 would ask a dim screen to show a bright scene with MORE colour
+    # than the camera recorded (hunt effect); that part is capped. the loss of colour in dim scenes is kept.
+    fl = lambda LA: (lambda k4: 0.2 * k4 * 5 * LA + 0.1 * (1 - k4) ** 2 * (5 * LA) ** (1 / 3))((1 / (5 * LA + 1)) ** 4)
+    M = M * np.minimum(1.0, (fl(np.asarray(La_display, float)) / fl(np.asarray(La_scene, float))) ** 0.25)
     h = np.nan_to_num(spec.h)
     out = colour.CAM16_to_XYZ(colour.CAM_Specification_CAM16(J=J, M=M, h=h),
                               d65, La_display, Yb, SURROUND[surround_display])

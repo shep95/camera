@@ -11,26 +11,27 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>literally nothing</title>
+<meta name="description" content="a camera that shows the scene the way your eyes would see it, not the way the sensor recorded it.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app" id="app">
   <header>
-    <div class="mark">literally nothing</div>
+    <div class="mark" id="mark">literally nothing</div>
     <div class="links" id="viewlinks">
-      <button class="q" data-view="0" aria-pressed="true">your eyes</button>
-      <button class="q" data-view="0.5" aria-pressed="false">side by side</button>
-      <button class="q" data-view="1" aria-pressed="false">the camera</button>
+      <button class="q" data-view="0" aria-pressed="true" title="the scene as the eye model shows it">your eyes</button>
+      <button class="q" data-view="0.5" aria-pressed="false" title="camera on the left, your eyes on the right. drag the line.">side by side</button>
+      <button class="q" data-view="1" aria-pressed="false" title="the picture exactly as the camera gave it">the camera</button>
     </div>
   </header>
   <div class="view">
-    <canvas id="c"></canvas>
+    <canvas id="c" role="img" aria-label="camera view"></canvas>
     <div class="state">
       <div id="msg" role="status">starting the camera…</div>
       <button class="go" id="bcam" hidden>try the camera again</button>
     </div>
   </div>
-  <div class="read"><span id="read"></span><span class="keys">space takes the photo · f flips the camera · o opens a photo · 1 2 3 switch the view</span></div>
+  <div class="read"><span id="read" aria-live="polite"></span><span class="keys">space takes the photo · f flips the camera · o opens a photo · 1 2 3 switch the view</span></div>
   <div class="ctl">
     <button class="k" id="again2" aria-label="open a photo" title="open a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 16.5l4.5-4.5 3.5 3.5 3-3 5 5"/><circle cx="9" cy="9.5" r="1.3"/></svg></button>
     <button class="shut" id="save" aria-label="take the photo" title="take the photo" disabled></button>

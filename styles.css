@@ -2,7 +2,7 @@
 @font-face{font-family:"Inter";font-style:normal;font-weight:200;font-display:swap;src:url(fonts/inter-latin-200-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/inter-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-:root{--bg:#070909;--ink:#eef0ee;--dim:rgba(238,240,238,.5);--faint:rgba(238,240,238,.28);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--accent:#5c8c54}
+:root{--bg:#070909;--ink:#eef0ee;--dim:rgba(238,240,238,.66);--faint:rgba(238,240,238,.5);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--accent:#5c8c54}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -23,6 +23,8 @@ header{grid-area:top;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 20
 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
 .has canvas{display:block}
 .snap canvas{opacity:.35}
+.mirror canvas{transform:scaleX(-1)}
+.split canvas{cursor:ew-resize;touch-action:none}
 .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:var(--dim)}
 .has .state{display:none}
 .go{background:var(--ink);color:#070909;font-weight:400;padding:11px 18px;border-radius:12px}
