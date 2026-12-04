@@ -1,5 +1,5 @@
 "use strict";
-const K = {"version":"0.7.3","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
+const K = {"version":"0.7.4","scot":[-0.965968,1.781575,1.314312],"V0":0.402,"MA":0.767,"MB":0.3334,"rgb2xyz":[[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]],"xyz2rgb":[[3.2406,-1.5372,-0.4986],[-0.9689,1.8758,0.0415],[0.0557,-0.204,1.057]],"dark":{"ROD_FINAL":-5.0,"C_PLATEAU":-2.5,"C0":2.0,"TAU_C":3.3380820069533406,"TAU_R":10.252026420233596,"R0":4.948490465032814},"cut_logL":[-6.0,-5.75,-5.5,-5.25,-5.0,-4.75,-4.5,-4.25,-4.0,-3.75,-3.5,-3.25,-3.0,-2.75,-2.5,-2.25,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0],"cut_ages":[20,30,40,50,60,70,80],"cut":[[0.8844,1.6104,2.3863,3.2979,4.3844,5.6577,7.1005,8.6722,10.3219,12.0036,13.6842,15.3442,16.9757,18.5785,20.1583,21.7245,23.2892,24.8667,26.4723,28.1213,29.8274,31.601,33.4465,35.3601,37.3286,39.3285,41.3287,43.2931,45.1851,46.9705,48.6189,50.1037,51.4026,52.5005,53.3931,54.0911,54.6185,55.0068,55.2886,55.4921,55.6396,55.7474,55.827,55.8865,55.9315],[0.6985,1.4446,2.2006,3.0815,4.1359,5.3854,6.8227,8.413,10.105,11.8472,13.5997,15.3367,17.0458,18.724,20.3747,22.006,23.6291,25.2571,26.9043,28.5848,30.3111,32.0926,33.9327,35.8276,37.7648,39.723,41.6742,43.5867,45.4282,47.1679,48.7776,50.2311,51.505,52.5818,53.4557,54.136,54.6468,55.0202,55.289,55.4817,55.6205,55.7212,55.7954,55.8506,55.8923],[0.4595,1.268,2.0072,2.8554,3.8722,5.0889,6.5092,8.1068,9.8329,11.6318,13.4559,15.2727,17.0636,18.822,20.5487,22.2499,23.9356,25.6176,27.3089,29.0227,30.7703,32.5598,34.3944,36.2704,38.1762,40.0932,41.997,43.8599,45.6538,47.3512,48.9257,50.3512,51.6026,52.6605,53.5169,54.1804,54.675,55.0335,55.2894,55.4713,55.6012,55.695,55.7636,55.8145,55.8528],[0.1,1.0761,1.8048,2.6197,3.594,4.7689,6.1595,7.7508,9.4994,11.3479,13.2414,15.1391,17.0157,18.8592,20.6671,22.4435,24.1964,25.9363,27.6751,29.4245,31.1949,32.9936,34.8234,36.681,38.5566,40.4342,42.2931,44.1098,45.86,47.5193,49.0625,50.4634,51.6952,52.7363,53.5767,54.2241,54.7029,55.0468,55.2898,55.4609,55.582,55.6687,55.7317,55.7782,55.813],[0.1,0.8596,1.5916,2.374,3.3021,4.4265,5.7741,7.3429,9.0988,10.9857,12.9431,14.9211,16.8859,18.819,20.7137,22.5707,24.396,26.1986,27.9887,29.777,31.5728,33.3828,35.2096,37.051,38.8989,40.7403,42.5582,44.3333,46.0447,47.6707,49.1872,50.5672,51.7827,52.8092,53.635,54.2672,54.7307,55.0601,55.2903,55.4505,55.5627,55.6423,55.6997,55.7418,55.7731],[0.1,0.5932,1.3639,2.1175,2.9967,4.063,5.3542,6.8822,8.6261,10.5355,12.5468,14.6011,16.6548,18.6814,20.668,22.6116,24.5152,26.3859,28.2324,30.064,31.8891,33.7139,35.5414,37.3703,39.1949,41.005,42.7876,44.527,46.2057,47.8041,49.2988,50.6624,51.8646,52.879,53.6918,54.3097,54.7583,55.0733,55.2907,55.44,55.5433,55.6158,55.6675,55.7051,55.7329],[0.1,0.1,1.1142,1.8481,2.6779,3.6796,4.9015,6.3693,8.0779,9.988,12.0371,14.1591,16.2995,18.4217,20.5051,22.5413,24.5299,26.4753,28.3845,30.2654,32.1255,33.9708,35.8047,37.6273,39.435,41.2212,42.976,44.6873,46.3405,47.9178,49.3965,50.7482,51.9409,52.9456,53.7471,54.3516,54.7857,55.0865,55.2911,55.4295,55.5239,55.5892,55.6352,55.6683,55.6925]],"ROD_MAX_CPD":4.8,"KSIG":0.34154110079122185};
 
 /* ---------- eye model, javascript side (mirrors the python reference) ---------- */
 const Eye = {
@@ -60,11 +60,13 @@ void main(){ // reconstruction: scene estimate from many frames (rgb = running m
   float nn=mix(min(n+1.,uNmax),1.,ev);
   o=vec4(P.rgb+(c-P.rgb)/nn, nn); }`;                                              // owl: running mean, noise falls as 1/sqrt(n)
 const FSM = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform vec2 uSize; out vec4 o;
-void main(){ ivec2 p=ivec2(gl_FragCoord.xy);   // one small block: a 96x54 copy of the frame, then 15 full-size 32x32 samples
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform vec2 uSize; uniform float uStep; out vec4 o;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy);   // one small block: a 96x54 copy of the frame, then 15 samples of 32x32
   if(p.y<54){ o= p.x<96 ? textureLod(uSrc,(vec2(p)+.5)/vec2(96.,54.),log2(uSize.x/96.)) : vec4(0.); return; }
-  ivec2 c=ivec2((float(p.x/32)+.5)/5.*uSize.x,(float((p.y-54)/32)+.5)/3.*uSize.y)-16+ivec2(p.x%32,(p.y-54)%32);
-  o=texelFetch(uSrc,clamp(c,ivec2(0),ivec2(uSize)-1),0); }`;
+  // the samples are taken at the same size the reconstruction works at (uStep camera pixels per working pixel),
+  // so the grain that is measured is the grain that is tested against. measuring at full size read it too high.
+  vec2 c=(vec2(float(p.x/32),float((p.y-54)/32))+.5)/vec2(5.,3.)+(vec2(float(p.x%32),float((p.y-54)%32))-15.5)*uStep/uSize;
+  o=textureLod(uSrc,clamp(c,vec2(0.),vec2(1.)),log2(max(uStep,1.))); }`;
 const FS1 = `#version 300 es
 precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
@@ -285,6 +287,7 @@ function loop(now) {
 const GW = 96, GH = 54;
 const PN = 32, PX = 5, PY = 3, PC = PX * PY;   // 15 small full-size samples spread over the picture, to measure grain where it is
 const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = Math.max(GW, PX * PN); m2.canvas.height = GH + PY * PN;
+const KY = [0.2126, 0.7152, 0.0722];
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 function observe(now) {
   const t0 = performance.now();
@@ -292,7 +295,7 @@ function observe(now) {
   // the frame is already on the graphics chip. measuring it there and reading back one small block costs about 2 ms;
   // copying the camera frame into an ordinary canvas cost 7-9 ms per frame with spikes over 50 ms (measured), which was the lag.
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fm); gl.viewport(0, 0, MW, MH); gl.useProgram(P.m.p); bind(0, T.src);
-  gl.uniform1i(P.m.u.uSrc, 0); gl.uniform2f(P.m.u.uSize, ew, eh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(P.m.u.uSrc, 0); gl.uniform2f(P.m.u.uSize, ew, eh); gl.uniform1f(P.m.u.uStep, Math.max(1, ew / Math.max(W, 1))); gl.drawArrays(gl.TRIANGLES, 0, 3);
   const b = auto.bufP = auto.bufP || new Uint8Array(MW * MH * 4); gl.readPixels(0, 0, MW, MH, gl.RGBA, gl.UNSIGNED_BYTE, b);
   const g = auto.bufG = auto.bufG || new Float32Array(GW * GH); let ysum = 0;
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = ((GH - 1 - y) * MW + x) * 4, v = 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; g[y * GW + x] = v; ysum += lin(v); }
@@ -308,14 +311,20 @@ function observe(now) {
     if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
     o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 5;                      // only a real swing of the camera starts over; small shakes are left to the per-pixel test
     const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
-    // owl: grain per brightness level. in each sample the middle value of the frame-to-frame change (largest of r,g,b) gives the
-    // grain; the calmest sample in each brightness band wins (movement only ever makes a sample look grainier, never calmer).
-    const d = auto.bufD = auto.bufD || new Float32Array(PN * PN), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9];
+    // owl §03c: grain per brightness level, from the frame-to-frame change in each sample.
+    // each colour is read on its own and the largest wins. camera grain is mostly brightness grain, the same in red,
+    // green and blue; reading the largest of the three as if they were independent came out near 57% of the truth
+    // (simulation + test), so 1-4% of pixels a frame were wrongly taken for real change. per colour: root-mean-square
+    // of the calmest 75% of the changes (movement only makes changes larger), / 0.6058 (that share of a normal curve),
+    // / sqrt(2) (a difference of two frames). the calmest sample in each brightness band wins.
+    const d = auto.bufD = auto.bufD || new Float32Array(256), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9], keep = PN * PN * 3 >> 2;
     for (let pj = 0; pj < PY; pj++) for (let pi = 0; pi < PX; pi++) {
-      let k = 0, lev = 0;
-      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((GH + pj * PN + y) * MW + pi * PN + x) * 4;
-        d[k++] = Math.max(Math.abs(b[i] - q[i]), Math.abs(b[i + 1] - q[i + 1]), Math.abs(b[i + 2] - q[i + 2])); lev += 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; }
-      lev /= PN * PN * 255; d.sort(); const sg = d[PN * PN >> 1] / (1.21 * Math.SQRT2);
+      let lev = 0, sg = 0;
+      for (let ch = 0; ch < 3; ch++) { let ss = 0, left = keep; d.fill(0);                 // d counts how often each size of change occurs (0..255)
+        for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((GH + pj * PN + y) * MW + pi * PN + x) * 4; d[Math.abs(b[i + ch] - q[i + ch])]++; lev += KY[ch] * b[i + ch]; }
+        for (let j = 0; j < 256 && left > 0; j++) { const c = Math.min(d[j], left); ss += c * j * j; left -= c; }
+        sg = Math.max(sg, Math.sqrt(ss / keep) / (0.6058 * Math.SQRT2)); }
+      lev /= PN * PN * 255;
       if (lev > 0.97 || (sg === 0 && lev > 0.9)) continue;                      // blown out: no grain to read there
       const bin = Math.min(3, Math.floor(lev * 4)); if (sg < best[bin]) best[bin] = sg;
     }
@@ -323,8 +332,10 @@ function observe(now) {
     for (let i = 0; i < 4; i++) if (!o.seen[i]) { let j = 1; while (j < 4 && !(o.seen[i - j] || o.seen[i + j])) j++; o.sigB[i] = o.seen[i - j] ? o.sigB[i - j] : o.seen[i + j] ? o.sigB[i + j] : o.sigB[i]; }
     const sorted = o.sigB.filter((_, i) => o.seen[i]).sort((x, y) => x - y); o.sigma = sorted.length ? sorted[sorted.length >> 1] : o.sigma;
     // adaptive observation: gather frames until grain is under 1/255, but never longer than about 0.6 s of real time.
+    // once the count is full the mean keeps rolling with weight 1/n, which settles at grain^2/(2n-1), so n = (grain^2+1)/2
+    // is enough; grain^2 gathered twice as long as needed.
     // a webcam in the dark often drops to ~10 frames a second; 32 of those is three seconds of lag. [assumption] 0.6 s
-    o.nmax = Math.max(1, Math.min(32, Math.ceil(Math.max(...o.sigB) ** 2), Math.max(4, Math.round((auto.fps || 30) * 0.6))));
+    o.nmax = Math.max(1, Math.min(32, Math.ceil((Math.max(...o.sigB) ** 2 + 1) / 2), Math.max(4, Math.round((auto.fps || 30) * 0.6))));
     // chameleon: attention per region from movement, detail (entropy) and centre; softmax
     const RX = 6, RY = 4, S = [], Yr = []; let mMax = 1e-6, hMax = 1e-6;
     for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++) {

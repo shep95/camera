@@ -152,11 +152,13 @@ void main(){ // reconstruction: scene estimate from many frames (rgb = running m
   float nn=mix(min(n+1.,uNmax),1.,ev);
   o=vec4(P.rgb+(c-P.rgb)/nn, nn); }`;                                              // owl: running mean, noise falls as 1/sqrt(n)
 const FSM = `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform vec2 uSize; out vec4 o;
-void main(){ ivec2 p=ivec2(gl_FragCoord.xy);   // one small block: a 96x54 copy of the frame, then 15 full-size 32x32 samples
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform vec2 uSize; uniform float uStep; out vec4 o;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy);   // one small block: a 96x54 copy of the frame, then 15 samples of 32x32
   if(p.y<54){ o= p.x<96 ? textureLod(uSrc,(vec2(p)+.5)/vec2(96.,54.),log2(uSize.x/96.)) : vec4(0.); return; }
-  ivec2 c=ivec2((float(p.x/32)+.5)/5.*uSize.x,(float((p.y-54)/32)+.5)/3.*uSize.y)-16+ivec2(p.x%32,(p.y-54)%32);
-  o=texelFetch(uSrc,clamp(c,ivec2(0),ivec2(uSize)-1),0); }`;
+  // the samples are taken at the same size the reconstruction works at (uStep camera pixels per working pixel),
+  // so the grain that is measured is the grain that is tested against. measuring at full size read it too high.
+  vec2 c=(vec2(float(p.x/32),float((p.y-54)/32))+.5)/vec2(5.,3.)+(vec2(float(p.x%32),float((p.y-54)%32))-15.5)*uStep/uSize;
+  o=textureLod(uSrc,clamp(c,vec2(0.),vec2(1.)),log2(max(uStep,1.))); }`;
 const FS1 = `#version 300 es
 precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
@@ -377,6 +379,7 @@ function loop(now) {
 const GW = 96, GH = 54;
 const PN = 32, PX = 5, PY = 3, PC = PX * PY;   // 15 small full-size samples spread over the picture, to measure grain where it is
 const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = Math.max(GW, PX * PN); m2.canvas.height = GH + PY * PN;
+const KY = [0.2126, 0.7152, 0.0722];
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 function observe(now) {
   const t0 = performance.now();
@@ -384,7 +387,7 @@ function observe(now) {
   // the frame is already on the graphics chip. measuring it there and reading back one small block costs about 2 ms;
   // copying the camera frame into an ordinary canvas cost 7-9 ms per frame with spikes over 50 ms (measured), which was the lag.
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fm); gl.viewport(0, 0, MW, MH); gl.useProgram(P.m.p); bind(0, T.src);
-  gl.uniform1i(P.m.u.uSrc, 0); gl.uniform2f(P.m.u.uSize, ew, eh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(P.m.u.uSrc, 0); gl.uniform2f(P.m.u.uSize, ew, eh); gl.uniform1f(P.m.u.uStep, Math.max(1, ew / Math.max(W, 1))); gl.drawArrays(gl.TRIANGLES, 0, 3);
   const b = auto.bufP = auto.bufP || new Uint8Array(MW * MH * 4); gl.readPixels(0, 0, MW, MH, gl.RGBA, gl.UNSIGNED_BYTE, b);
   const g = auto.bufG = auto.bufG || new Float32Array(GW * GH); let ysum = 0;
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = ((GH - 1 - y) * MW + x) * 4, v = 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; g[y * GW + x] = v; ysum += lin(v); }
@@ -400,14 +403,20 @@ function observe(now) {
     if (det > 1e-6) { u = (-sxt * syy + syt * sxy) / det; v = (-syt * sxx + sxt * sxy) / det; }
     o.u = u; o.v = v; o.reset = Math.hypot(u, v) > 5;                      // only a real swing of the camera starts over; small shakes are left to the per-pixel test
     const fx = u * W / GW + o.rx, fy = v * H / GH + o.ry; o.sx = Math.round(fx); o.sy = Math.round(fy); o.rx = fx - o.sx; o.ry = fy - o.sy; // whole pixels, remainder carried
-    // owl: grain per brightness level. in each sample the middle value of the frame-to-frame change (largest of r,g,b) gives the
-    // grain; the calmest sample in each brightness band wins (movement only ever makes a sample look grainier, never calmer).
-    const d = auto.bufD = auto.bufD || new Float32Array(PN * PN), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9];
+    // owl §03c: grain per brightness level, from the frame-to-frame change in each sample.
+    // each colour is read on its own and the largest wins. camera grain is mostly brightness grain, the same in red,
+    // green and blue; reading the largest of the three as if they were independent came out near 57% of the truth
+    // (simulation + test), so 1-4% of pixels a frame were wrongly taken for real change. per colour: root-mean-square
+    // of the calmest 75% of the changes (movement only makes changes larger), / 0.6058 (that share of a normal curve),
+    // / sqrt(2) (a difference of two frames). the calmest sample in each brightness band wins.
+    const d = auto.bufD = auto.bufD || new Float32Array(256), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9], keep = PN * PN * 3 >> 2;
     for (let pj = 0; pj < PY; pj++) for (let pi = 0; pi < PX; pi++) {
-      let k = 0, lev = 0;
-      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((GH + pj * PN + y) * MW + pi * PN + x) * 4;
-        d[k++] = Math.max(Math.abs(b[i] - q[i]), Math.abs(b[i + 1] - q[i + 1]), Math.abs(b[i + 2] - q[i + 2])); lev += 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; }
-      lev /= PN * PN * 255; d.sort(); const sg = d[PN * PN >> 1] / (1.21 * Math.SQRT2);
+      let lev = 0, sg = 0;
+      for (let ch = 0; ch < 3; ch++) { let ss = 0, left = keep; d.fill(0);                 // d counts how often each size of change occurs (0..255)
+        for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((GH + pj * PN + y) * MW + pi * PN + x) * 4; d[Math.abs(b[i + ch] - q[i + ch])]++; lev += KY[ch] * b[i + ch]; }
+        for (let j = 0; j < 256 && left > 0; j++) { const c = Math.min(d[j], left); ss += c * j * j; left -= c; }
+        sg = Math.max(sg, Math.sqrt(ss / keep) / (0.6058 * Math.SQRT2)); }
+      lev /= PN * PN * 255;
       if (lev > 0.97 || (sg === 0 && lev > 0.9)) continue;                      // blown out: no grain to read there
       const bin = Math.min(3, Math.floor(lev * 4)); if (sg < best[bin]) best[bin] = sg;
     }
@@ -415,8 +424,10 @@ function observe(now) {
     for (let i = 0; i < 4; i++) if (!o.seen[i]) { let j = 1; while (j < 4 && !(o.seen[i - j] || o.seen[i + j])) j++; o.sigB[i] = o.seen[i - j] ? o.sigB[i - j] : o.seen[i + j] ? o.sigB[i + j] : o.sigB[i]; }
     const sorted = o.sigB.filter((_, i) => o.seen[i]).sort((x, y) => x - y); o.sigma = sorted.length ? sorted[sorted.length >> 1] : o.sigma;
     // adaptive observation: gather frames until grain is under 1/255, but never longer than about 0.6 s of real time.
+    // once the count is full the mean keeps rolling with weight 1/n, which settles at grain^2/(2n-1), so n = (grain^2+1)/2
+    // is enough; grain^2 gathered twice as long as needed.
     // a webcam in the dark often drops to ~10 frames a second; 32 of those is three seconds of lag. [assumption] 0.6 s
-    o.nmax = Math.max(1, Math.min(32, Math.ceil(Math.max(...o.sigB) ** 2), Math.max(4, Math.round((auto.fps || 30) * 0.6))));
+    o.nmax = Math.max(1, Math.min(32, Math.ceil((Math.max(...o.sigB) ** 2 + 1) / 2), Math.max(4, Math.round((auto.fps || 30) * 0.6))));
     // chameleon: attention per region from movement, detail (entropy) and centre; softmax
     const RX = 6, RY = 4, S = [], Yr = []; let mMax = 1e-6, hMax = 1e-6;
     for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++) {

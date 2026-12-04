@@ -230,3 +230,30 @@ def test_live_frames_are_never_copied_into_an_ordinary_canvas(site):
         let f = 0, last = -1; const t = () => { if (LN.auto.ms != null && LN.auto.ms !== last) { last = LN.auto.ms; f++; } if (f < 6) requestAnimationFrame(t); else { P.drawImage = d; res(copies); } }; t(); })""")
     assert n == 0, n
     assert pg.evaluate("() => LN.auto.obs.sigB.every(v => v > 0) && LN.auto.fps > 0") and not pg.errs, pg.errs
+
+
+def test_grain_is_read_right_when_it_is_the_same_in_red_green_and_blue(site):
+    """'the math is wrong'. theory §03c and §12: noise falls as 1/sqrt(n) only if the noise level is measured right, and a
+    change counts as real only when it is beyond that noise. camera grain is mostly brightness grain, the same in red,
+    green and blue. the old reading assumed three independent colours and came out at about 57% of the truth
+    (simulation), so 1-4% of pixels a frame were wrongly called 'real change' and started over: fizzing."""
+    W, H = 640, 360; yy, xx = np.mgrid[:H, :W]; rng = np.random.default_rng(5); true_sigma = 5.0
+    base = 70 + 60 * (xx / W)                                                    # a smooth still scene
+    path = os.path.join(DIST, "..", "luma.y4m")
+    with open(path, "wb") as f:
+        f.write(b"YUV4MPEG2 W%d H%d F30:1 Ip A1:1 C420jpeg\n" % (W, H))
+        for i in range(90):
+            y = np.clip(base + rng.normal(0, true_sigma, (H, W)), 0, 255).astype(np.uint8)
+            f.write(b"FRAME\n" + y.tobytes() + bytes([128]) * (W * H // 2))
+    _, url = site
+    b2 = _PW.chromium.launch(channel="chrome", args=ARGS + ["--use-file-for-fake-video-capture=" + os.path.abspath(path)])
+    pg = b2.new_page(viewport={"width": 900, "height": 600}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(url, timeout=60000); pg.wait_for_function("() => document.getElementById('app').classList.contains('has')", timeout=60000)
+    pg.wait_for_timeout(22000)
+    pg.evaluate("() => { LN.state.freeze = true; LN.state.split = -2; LN.render(); }")
+    n = _pixels(pg)[..., 0] / 255 * 32
+    sig, nmax = pg.evaluate("() => [LN.auto.obs.sigB, LN.auto.obs.nmax]")
+    b2.close(); os.remove(path)
+    seen = [s for s in sig if s > 0.31]
+    assert seen and all(0.8 * true_sigma < s < 1.25 * true_sigma for s in seen), (sig, nmax)   # was about 2.9 for a true 5
+    assert (n < min(nmax, 4)).mean() < 0.02 and not errs, ((n < min(nmax, 4)).mean(), n.mean(), nmax, errs)
