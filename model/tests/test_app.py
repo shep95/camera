@@ -115,6 +115,13 @@ def test_side_by_side_line_can_be_dragged(site):
     pg.mouse.move(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.5); pg.mouse.up()
     s = pg.evaluate("() => LN.state.split")
     assert 0.02 <= s < 0.45 and pg.locator("[data-view='0.5']").get_attribute("aria-pressed") == "true"
+    # each side is named, and the names sit on their own side of the line
+    L, R = pg.locator("#tagL"), pg.locator("#tagR"); lb, rb = L.bounding_box(), R.bounding_box()
+    line = box["x"] + box["width"] * s
+    assert L.inner_text() == "the camera" and R.inner_text() == "your eyes"
+    assert lb["x"] + lb["width"] <= line + 1 and rb["x"] >= line - 1, (lb, rb, line)
+    pg.locator("[data-view='0']").click()
+    assert not L.is_visible() and not R.is_visible()
 
 
 def test_engine_is_not_reachable_on_the_live_site():
@@ -212,3 +219,14 @@ def test_grain_settles_everywhere_on_a_shaky_night_feed(site):
     table = n[220:340, 80:600]
     assert (table < 4).mean() < 0.05, ((table < 4).mean(), table.mean(), sig)      # was 99.5% never settling
     assert max(sig) > 6 and not errs, (sig, errs)                                  # the stronger grain was actually measured
+
+
+def test_live_frames_are_never_copied_into_an_ordinary_canvas(site):
+    """the 'very laggy' report. measured on the user's own machine: every copy of a camera frame into an ordinary
+    canvas cost 7-9 ms, with spikes over 50 ms. measuring now happens on the graphics chip with one small read-back."""
+    pg = _open(site, viewport={"width": 900, "height": 600})
+    n = pg.evaluate("""() => new Promise(res => { let copies = 0; const P = CanvasRenderingContext2D.prototype, d = P.drawImage;
+        P.drawImage = function (...a) { if (a[0] instanceof HTMLVideoElement) copies++; return d.apply(this, a); };
+        let f = 0, last = -1; const t = () => { if (LN.auto.ms != null && LN.auto.ms !== last) { last = LN.auto.ms; f++; } if (f < 6) requestAnimationFrame(t); else { P.drawImage = d; res(copies); } }; t(); })""")
+    assert n == 0, n
+    assert pg.evaluate("() => LN.auto.obs.sigB.every(v => v > 0) && LN.auto.fps > 0") and not pg.errs, pg.errs

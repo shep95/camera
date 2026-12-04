@@ -37,6 +37,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;displ
 .has canvas{display:block}
 .snap canvas{opacity:.35}
 .mirror canvas{transform:scaleX(-1)}
+.tag{position:absolute;top:12px;display:none;padding:5px 11px;border-radius:9px;background:rgba(7,9,9,.78);color:var(--ink);font-size:13px;white-space:nowrap;pointer-events:none}
+.split.has .tag{display:block}
 .split canvas{cursor:ew-resize;touch-action:none}
 .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:var(--dim)}
 .has .state{display:none}
@@ -73,6 +75,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;displ
   </header>
   <div class="view">
     <canvas id="c" role="img" aria-label="camera view"></canvas>
+    <div class="tag" id="tagL">the camera</div><div class="tag" id="tagR">your eyes</div>
     <div class="state">
       <div id="msg" role="status">starting the camera…</div>
       <button class="go" id="bcam" hidden>try the camera again</button>
@@ -148,6 +151,12 @@ void main(){ // reconstruction: scene estimate from many frames (rgb = running m
   float ev=max(smoothstep(3.6,4.8,r/s1), smoothstep(3.,5.,rp/(s1*.5+.003)));  // camera grain is smeared over neighbours, so the pooled test is looser     // dragonfly: change beyond the noise = real event
   float nn=mix(min(n+1.,uNmax),1.,ev);
   o=vec4(P.rgb+(c-P.rgb)/nn, nn); }`;                                              // owl: running mean, noise falls as 1/sqrt(n)
+const FSM = `#version 300 es
+precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform vec2 uSize; out vec4 o;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy);   // one small block: a 96x54 copy of the frame, then 15 full-size 32x32 samples
+  if(p.y<54){ o= p.x<96 ? textureLod(uSrc,(vec2(p)+.5)/vec2(96.,54.),log2(uSize.x/96.)) : vec4(0.); return; }
+  ivec2 c=ivec2((float(p.x/32)+.5)/5.*uSize.x,(float((p.y-54)/32)+.5)/3.*uSize.y)-16+ivec2(p.x%32,(p.y-54)%32);
+  o=texelFetch(uSrc,clamp(c,ivec2(0),ivec2(uSize)-1),0); }`;
 const FS1 = `#version 300 es
 precision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform float uBoost; in vec2 vUV;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
@@ -250,8 +259,9 @@ const state = { scene: 1.7, mins: 10, age: 30, iris: 0.5, fov: 65, glare: true, 
                 localAdapt: true, adaptDeg: 2.0, localWhite: 0.3, follow: 0, tint: [0.300, 0.315] };
 let src = null, video = null, W = 0, H = 0, T = {}, P = {}, dirty = true, ok = false, track = null;
 const auto = { on: true, last: 0, prev: null, how: "", lastT: 0, vt: -1, g: null, kP: 1, yAtt: null,
-  obs: { sigma: 1.2, sigB: [1.2, 1.2, 1.2, 1.2], seen: [0, 0, 0, 0], nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 }, jump: 0 };
-let frameNew = false;
+  fps: 0, tPrev: 0, obs: { sigma: 1.2, sigB: [1.2, 1.2, 1.2, 1.2], seen: [0, 0, 0, 0], nmax: 1, sx: 0, sy: 0, rx: 0, ry: 0, reset: true, u: 0, v: 0 }, jump: 0 };
+let frameNew = false, uploaded = false;
+const MW = 160, MH = 150;
 let facing = "environment", wantCam = false, lock = null, cap = 1920, slow = 0, lastR = 0, cams = 0, paced = 0, burst = null, lastSave = null;
 const VERSION = K.version;
 
@@ -287,9 +297,10 @@ canvas.addEventListener("webglcontextrestored", () => { try { T = {}; P = {}; W 
 function init() {
   if (!gl) throw new Error("this browser has no webgl2, which the eye model needs.");
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) throw new Error("this device can't run the eye model (no float render targets).");
-  P.z = prog(FS0); P.a = prog(FS1); P.b = prog(FS2); P.c = prog(FS3);
+  P.z = prog(FS0); P.m = prog(FSM); P.a = prog(FS1); P.b = prog(FS2); P.c = prog(FS3);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  T.src = tex(); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); ok = true;
+  T.src = tex(); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  T.meas = tex(MW, MH, gl.RGBA8); T.fm = fbo([T.meas]); ok = true;
 }
 function resize(w, h) {
   if (w === W && h === H) return;
@@ -300,6 +311,7 @@ function resize(w, h) {
   T.acc0 = tex(w, h, gl.RGBA16F); T.acc1 = tex(w, h, gl.RGBA16F); T.fz = [fbo([T.acc0]), fbo([T.acc1])]; T.ai = 0; T.fresh = true;
 }
 function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+function upload() { bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); uploaded = true; }
 function render(force) {
   if (!ok || !src) return;
   // [assumption] at night the camera is at full gain, so a pixel blown out in every channel is a light far
@@ -308,7 +320,8 @@ function render(force) {
   const s = state, L = 10 ** s.scene, maxLod = Math.floor(Math.log2(Math.max(W, H))), ppd = Math.max(W, H) / s.fov;
   gl.viewport(0, 0, W, H);
   if (force || ((T.fresh || frameNew) && !s.freeze)) {
-    bind(0, T.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+    if (!uploaded) upload();
+    uploaded = false;
     // 0: reconstruct the scene from many frames before the eye looks at it (aureon: owl, falcon, dragonfly, verification)
     const live = src === video && s.smooth && !T.fresh, o = auto.obs;
     bind(4, T["acc" + T.ai]); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fz[T.ai ^ 1]); gl.useProgram(P.z.p);
@@ -343,7 +356,7 @@ function loop(now) {
     const [w, h] = fit(video.videoWidth, video.videoHeight, burst ? 4096 : cap);
     if (w > 2) {
       resize(w, h); src = video;
-      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; observe(); if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
+      if ((auto.rvfc ? auto.fresh : video.currentTime !== auto.vt) && !state.freeze) { auto.vt = video.currentTime; auto.fresh = false; frameNew = true; if (ok) { upload(); observe(now); } if (auto.on && now - auto.last > 400) { auto.last = now; meter(now); }
         if (lastR && !burst && ++paced > 10) { slow += ((now - lastR > 70 ? 1 : 0) - slow) * 0.05; if (slow > 0.6 && cap > 960) { cap = cap > 1280 ? 1280 : 960; slow = 0; } } // slow phone: smaller live picture
         if (burst && --burst.left <= 0) { const b = burst; burst = null; dirty = false; render(); b.done(); }   // burst gathered at full size: hand over
         lastR = now; dirty = true; }
@@ -365,15 +378,17 @@ const GW = 96, GH = 54;
 const PN = 32, PX = 5, PY = 3, PC = PX * PY;   // 15 small full-size samples spread over the picture, to measure grain where it is
 const m2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m2.canvas.width = Math.max(GW, PX * PN); m2.canvas.height = GH + PY * PN;
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-function observe() {
+function observe(now) {
   const t0 = performance.now();
   const ew = video.videoWidth, eh = video.videoHeight, o = auto.obs;
-  m2.drawImage(video, 0, 0, ew, eh, 0, 0, GW, GH);
-  for (let j = 0; j < PY; j++) for (let i = 0; i < PX; i++) m2.drawImage(video, Math.round((i + 0.5) / PX * ew - PN / 2), Math.round((j + 0.5) / PY * eh - PN / 2), PN, PN, i * PN, GH + j * PN, PN, PN);
-  const a = m2.getImageData(0, 0, GW, GH).data, b = m2.getImageData(0, GH, PX * PN, PY * PN).data;
-  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH), patch = auto.bufP = auto.bufP || new Uint8ClampedArray(b.length); let ysum = 0;
-  for (let i = 0; i < g.length; i++) { g[i] = 0.2126 * a[i * 4] + 0.7152 * a[i * 4 + 1] + 0.0722 * a[i * 4 + 2]; ysum += lin(g[i]); }
-  patch.set(b);
+  // the frame is already on the graphics chip. measuring it there and reading back one small block costs about 2 ms;
+  // copying the camera frame into an ordinary canvas cost 7-9 ms per frame with spikes over 50 ms (measured), which was the lag.
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.fm); gl.viewport(0, 0, MW, MH); gl.useProgram(P.m.p); bind(0, T.src);
+  gl.uniform1i(P.m.u.uSrc, 0); gl.uniform2f(P.m.u.uSize, ew, eh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const b = auto.bufP = auto.bufP || new Uint8Array(MW * MH * 4); gl.readPixels(0, 0, MW, MH, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  const g = auto.bufG = auto.bufG || new Float32Array(GW * GH); let ysum = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = ((GH - 1 - y) * MW + x) * 4, v = 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; g[y * GW + x] = v; ysum += lin(v); }
+  if (now && auto.tPrev) { const f = 1000 / Math.max(1, now - auto.tPrev); auto.fps = auto.fps ? auto.fps + (f - auto.fps) * 0.1 : f; } auto.tPrev = now;
   auto.y = ysum / g.length; o.reset = true;
   if (auto.g) {
     const p = auto.g; let sxx = 0, sxy = 0, syy = 0, sxt = 0, syt = 0;
@@ -390,7 +405,7 @@ function observe() {
     const d = auto.bufD = auto.bufD || new Float32Array(PN * PN), q = auto.prev, best = [1e9, 1e9, 1e9, 1e9];
     for (let pj = 0; pj < PY; pj++) for (let pi = 0; pi < PX; pi++) {
       let k = 0, lev = 0;
-      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((pj * PN + y) * PX * PN + pi * PN + x) * 4;
+      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) { const i = ((GH + pj * PN + y) * MW + pi * PN + x) * 4;
         d[k++] = Math.max(Math.abs(b[i] - q[i]), Math.abs(b[i + 1] - q[i + 1]), Math.abs(b[i + 2] - q[i + 2])); lev += 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]; }
       lev /= PN * PN * 255; d.sort(); const sg = d[PN * PN >> 1] / (1.21 * Math.SQRT2);
       if (lev > 0.97 || (sg === 0 && lev > 0.9)) continue;                      // blown out: no grain to read there
@@ -399,7 +414,9 @@ function observe() {
     for (let i = 0; i < 4; i++) if (best[i] < 1e9) { const v = Math.max(best[i], 0.3); o.sigB[i] += (v - o.sigB[i]) * (o.seen[i] ? (v < o.sigB[i] ? 0.5 : 0.04) : 1); o.seen[i] = 1; }
     for (let i = 0; i < 4; i++) if (!o.seen[i]) { let j = 1; while (j < 4 && !(o.seen[i - j] || o.seen[i + j])) j++; o.sigB[i] = o.seen[i - j] ? o.sigB[i - j] : o.seen[i + j] ? o.sigB[i + j] : o.sigB[i]; }
     const sorted = o.sigB.filter((_, i) => o.seen[i]).sort((x, y) => x - y); o.sigma = sorted.length ? sorted[sorted.length >> 1] : o.sigma;
-    o.nmax = Math.max(1, Math.min(32, Math.ceil(Math.max(...o.sigB) ** 2)));     // adaptive observation: gather frames until grain is under 1/255
+    // adaptive observation: gather frames until grain is under 1/255, but never longer than about 0.6 s of real time.
+    // a webcam in the dark often drops to ~10 frames a second; 32 of those is three seconds of lag. [assumption] 0.6 s
+    o.nmax = Math.max(1, Math.min(32, Math.ceil(Math.max(...o.sigB) ** 2), Math.max(4, Math.round((auto.fps || 30) * 0.6))));
     // chameleon: attention per region from movement, detail (entropy) and centre; softmax
     const RX = 6, RY = 4, S = [], Yr = []; let mMax = 1e-6, hMax = 1e-6;
     for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++) {
@@ -412,7 +429,7 @@ function observe() {
     let z = 0; const e = S.map(q => { const w = Math.exp((q[0] / mMax + q[1] / hMax + q[2]) / 0.5); z += w; return w; });
     const ya = e.reduce((acc, w, i) => acc + w / z * Yr[i], 0); auto.yAtt = auto.yAtt == null ? ya : auto.yAtt + (ya - auto.yAtt) * 0.05;   // attention moves slowly, so the light reading can't twitch
   } else { o.sx = o.sy = o.rx = o.ry = 0; }
-  auto.bufG = auto.g; auto.bufP = auto.prev; auto.g = g; auto.prev = patch; auto.ms = performance.now() - t0;  // swap buffers, no new memory per frame
+  auto.bufG = auto.g; auto.g = g; auto.bufP = auto.prev; auto.prev = b; auto.ms = performance.now() - t0;  // swap buffers, no new memory per frame
 }
 function meter(now) {
   const set = track && track.getSettings ? track.getSettings() : {}, o = auto.obs;
@@ -466,13 +483,13 @@ function exif(buf) { // exposure time, f-number, iso from a jpeg
 
 /* ---------- sources ---------- */
 function show(on) { $("app").classList.toggle("has", on); $("save").disabled = !on; if (!on) $("read").textContent = ""; }
-function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.jump = 0; auto.ySm = null; auto.obs.seen = [0, 0, 0, 0]; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
+function stopCam() { $("app").classList.remove("mirror"); lastR = 0; paced = 0; if (burst) { const b = burst; burst = null; b.done(); } if (video) { video.srcObject && video.srcObject.getTracks().forEach(t => t.stop()); video = null; track = null; } auto.prev = null; auto.fps = 0; auto.tPrev = 0; auto.g = null; auto.yAtt = null; auto.vt = -1; auto.kP = 1; auto.jump = 0; auto.ySm = null; auto.obs.seen = [0, 0, 0, 0]; auto.obs.nmax = 1; auto.obs.reset = true; auto.lastT = 0; if (lock) { lock.release().catch(() => {}); lock = null; } }
 async function openCam(quiet) {
   if (!ok) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("this browser can't reach a camera here. open a photo with the picture button.", false); return; }
   try {
     stopCam(); wantCam = true; if (!src) say("allow the camera when your browser asks.");
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false });
     if (!wantCam || document.hidden) { st.getTracks().forEach(t => t.stop()); return; }
     const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
     video = v; track = st.getVideoTracks()[0];
@@ -565,6 +582,8 @@ function ui() {
   const mid = s.split > 0 && s.split < 1; $("app").classList.toggle("split", mid);
   document.querySelectorAll("[data-view]").forEach(b => { const v = +b.dataset.view; b.setAttribute("aria-pressed", String(v === 0.5 ? mid : v === s.split)); });
   for (const [id, t] of [["flip", video ? "switch camera" : "back to the camera"], ["save", video ? "take the photo" : "save this photo"]]) { $(id).setAttribute("aria-label", t); $(id).title = t; }
+  if (mid && W) { const vr = $("tagL").parentNode.getBoundingClientRect(), r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), x = r.left - vr.left + (r.width - W * k) / 2 + s.split * W * k;
+    $("tagL").style.right = (vr.width - x + 10) + "px"; $("tagR").style.left = (x + 10) + "px"; }   // a name on each side of the line
   $("flip").hidden = !!video && cams < 2;                                  // one camera: nothing to switch to
   dirty = true;
 }
@@ -574,6 +593,7 @@ const dragTo = e => { const r = canvas.getBoundingClientRect(), k = Math.min(r.w
   let f = (e.clientX - x0) / iw; state.split = Math.max(0.02, Math.min(0.98, f)); ui(); };
 canvas.addEventListener("pointerdown", e => { if (state.split > 0 && state.split < 1) { drag = true; canvas.setPointerCapture(e.pointerId); dragTo(e); } });
 canvas.addEventListener("pointermove", e => { if (drag) dragTo(e); });
+addEventListener("resize", () => ui());
 canvas.addEventListener("pointerup", () => { drag = false; }); canvas.addEventListener("pointercancel", () => { drag = false; });
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.split = +b.dataset.view; ui(); }));
 $("bcam").addEventListener("click", () => openCam());
